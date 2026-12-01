@@ -130,6 +130,10 @@ enum StoryChronicle {
         Beat(id: "upper", chapterID: 4, step: 45000, eventID: "finale", residentID: nil, placeID: "verkhnyaya"),
     ]
 
+    static func factIDs(inChapter chapterID: Int) -> Set<String> {
+        Set(beats.filter { $0.chapterID == chapterID }.map(\.id))
+    }
+
     static func facts(world: WorldConfig, activeIndex: Int, activeSteps: Int,
                       active: Progress, saved: (Int) -> Progress?) -> [HistoryFact] {
         var pages: [HistoryFact] = []

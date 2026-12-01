@@ -84,9 +84,11 @@ final class ChapterEngine: ObservableObject {
     private let timeline: [Stop]
 
     /// settlements — (id, имя, родительный, шаг) из world.json: прибытия стоят перед событиями того же шага.
+    /// startStep и newFileAnchor — якорь шагов: старый сейв мигрирует на startStep, новый файл берёт newFileAnchor.
     init(story: StoryConfig, store: ChapterStateStore = ChapterStateStore(),
          settlements: [(id: String, name: String, genitive: String, step: Int)] = [],
-         settlementName: @escaping (String) -> String, gameStartDate: @escaping () -> Date?) {
+         settlementName: @escaping (String) -> String, gameStartDate: @escaping () -> Date?,
+         startStep: Int = 0, newFileAnchor: Int? = nil) {
         self.story = story
         self.store = store
         self.settlementName = settlementName
@@ -108,7 +110,13 @@ final class ChapterEngine: ObservableObject {
         self.choiceMode = ChoiceMode(rawValue: policy?.mode ?? "") ?? .notifyThenAuto
         self.choiceTimeoutSteps = max(1, policy?.timeoutSteps ?? 400)
 
+        let existed = store.load() != nil
         var loaded = store.load() ?? ChapterState()
+        var anchorChanged = false
+        if loaded.anchorTotalSteps == nil {
+            loaded.anchorTotalSteps = existed ? startStep : (newFileAnchor ?? startStep)
+            anchorChanged = true
+        }
         for item in story.items where loaded.items[item.id] == nil {
             loaded.items[item.id] = item.initial
         }
@@ -152,7 +160,7 @@ final class ChapterEngine: ObservableObject {
         self.state = loaded
         let itemsChanged = loaded.items != beforeItems
         let settledChanged = Set(loaded.settledHandoffs ?? []) != beforeSettled
-        if itemsChanged || !wasSorted || settledChanged || !migrated.logs.isEmpty {
+        if itemsChanged || !wasSorted || settledChanged || !migrated.logs.isEmpty || anchorChanged {
             store.save(loaded)
         }
     }
@@ -936,13 +944,20 @@ final class ChapterEngine: ObservableObject {
     /// «Сбросить историю» (DEBUG-панель и скрытый жест в Release): письма, выборы, события, журнал — с нуля.
     /// Новое состояние сразу текущей версии, поэтому миграция старых сохранений его не трогает.
     func resetStory() {
+        resetToChapterStart(anchor: 0)
+        liveViewing = false
+    }
+
+    /// Только эта глава: новый якорь = текущий total, сюжет и выборы с нуля.
+    func resetToChapterStart(anchor: Int) {
         store.reset()
         var fresh = ChapterState()
         fresh.version = 2
+        fresh.anchorTotalSteps = max(0, anchor)
         for item in story.items { fresh.items[item.id] = item.initial }
         state = fresh
         currentStep = 0
-        liveViewing = false
+        liveViewing = true
         commit()
     }
 }

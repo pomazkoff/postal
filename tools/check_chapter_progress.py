@@ -30,7 +30,7 @@ def body(source, signature):
     return source[start:end - 1]
 
 
-def extracted_steps(source, total, chapter_index, forced=None, base=None):
+def extracted_steps(source, total, chapter_index, forced=None, base=None, anchor=None):
     """Evaluate the actual arithmetic return expressions from both Swift call paths."""
     fn = body(source, 'func chapterSteps(total: Int) -> Int')
     formulas = re.findall(r'return ([^\n]+)', fn)
@@ -41,16 +41,48 @@ def extracted_steps(source, total, chapter_index, forced=None, base=None):
                ast.BinOp, ast.Sub, ast.Constant)
     assert all(isinstance(n, allowed) for n in ast.walk(tree))
     chapter = Obj(**WORLD['chapters'][chapter_index])
+    if anchor is None:
+        anchor = chapter.startStep
     context = {'max': max, 'min': min, 'chapter': chapter, 'total': total,
-               'base': base, 'world': Obj(game=Obj(**WORLD['game']))}
+               'base': base, 'world': Obj(game=Obj(**WORLD['game'])),
+               'anchor': anchor}
     return eval(compile(tree, '<Swift chapterSteps arithmetic>', 'eval'), {'__builtins__': {}}, context)
 
 
-def resolve(total, forced=None, chapters=None):
+def resolve(total, forced=None, chapters=None, opened='migrated'):
+    """Index of the first unfinished chapter. opened='migrated' — every chapter already
+    has a file whose missing anchor is startStep (old saves). opened is id→anchor;
+    a missing id means the chapter was never opened.
+    """
     chapters = chapters or WORLD['chapters']
     if forced is not None:
         return max(0, min(len(chapters) - 1, forced))
-    return max(i for i, c in enumerate(chapters) if c['startStep'] <= max(0, min(total, WORLD['game']['totalSteps'])))
+    if opened == 'migrated':
+        opened = {c['id']: c['startStep'] for c in chapters}
+    opened = opened or {}
+    world_total = WORLD['game']['totalSteps']
+    idx = 0
+    for i, c in enumerate(chapters):
+        if c['id'] not in opened:
+            return i
+        anchor = opened[c['id']]
+        capped = min(max(0, total), world_total)
+        local = max(0, min(c['lengthSteps'], capped - anchor))
+        if local >= c['lengthSteps'] and i + 1 < len(chapters):
+            idx = i + 1
+            continue
+        return i
+    return idx
+
+
+def first_open_anchor(chapter_index, total, previous_already_finished, previous_anchor, previous_length):
+    if chapter_index <= 0:
+        return 0
+    if previous_already_finished:
+        return max(0, total)
+    if previous_anchor is not None:
+        return previous_anchor + previous_length
+    return max(0, total)
 
 
 def boundary_coverage():
@@ -169,6 +201,39 @@ class ChapterProgressTests(unittest.TestCase):
         self.assertIn('forceChapterIndex = nil', clear)
         self.assertIn('forceChapterBaseSteps = nil', clear)
 
+    def test_world_steps_follow_chapter_anchor_not_raw_total(self):
+        fn = body(MODEL, 'private func worldSteps(total:')
+        self.assertIn('chapter.startStep + chapterSteps(total: total)', fn)
+
+    def test_new_chapter_opens_from_current_total_not_global_threshold(self):
+        # Finished ch.3 (migrated anchors), ch.4 never opened — even 120k steps stay on ch.4 start.
+        opened = {1: 0, 2: 20000, 3: 45000}
+        self.assertEqual(resolve(120000, opened=opened), 3)
+        opened[4] = 120000  # first open: anchor = current total
+        self.assertEqual(resolve(120000, opened=opened), 3)
+        for src in (CORE, MODEL):
+            self.assertEqual(extracted_steps(src, 120000, 3, anchor=120000), 0)
+            self.assertEqual(extracted_steps(src, 120500, 3, anchor=120000), 500)
+            self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 30000)
+
+    def test_migrated_saves_keep_honest_progress(self):
+        opened = {1: 0, 2: 20000, 3: 45000, 4: 75000}
+        self.assertEqual(resolve(90000, opened=opened), 3)
+        for src in (CORE, MODEL):
+            self.assertEqual(extracted_steps(src, 90000, 3, anchor=75000), 15000)
+
+    def test_first_open_anchor_carry_vs_wait(self):
+        # Chapter 1 always starts at 0 (total already counts from gameStartDate).
+        self.assertEqual(first_open_anchor(0, 4000, True, None, 0), 0)
+        # Waited at the end of the previous chapter: no leftover steps.
+        self.assertEqual(first_open_anchor(3, 110000, True, 45000, 30000), 110000)
+        # Just crossed the boundary: leftover carries.
+        self.assertEqual(first_open_anchor(3, 77000, False, 45000, 30000), 75000)
+        src = (ROOT / 'Postman/Model/ChapterState.swift').read_text()
+        self.assertIn('static func firstOpenAnchor', src)
+        self.assertIn('previousAlreadyFinished', src)
+        self.assertIn('anchorTotalSteps', src)
+
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')
         self.assertIn('defaults.object(forKey:', prop)
@@ -180,6 +245,11 @@ class ChapterProgressTests(unittest.TestCase):
         self.assertIn('core.switchToChapter(0)', reset)
         self.assertIn('for chapter in world.chapters', reset)
         self.assertIn('scene.resetForNewStory()', reset)
+        restart = body(MODEL, 'func resetCurrentChapter()')
+        self.assertIn('engine.resetToChapterStart(anchor: total)', restart)
+        self.assertIn('core.clearNotificationState()', restart)
+        self.assertNotIn('resetStory()', restart)
+        self.assertNotIn('HealthKit', restart)
 
     def test_explicit_scene_refresh_when_total_is_unchanged(self):
         panel = (ROOT / 'Postman/UI/DebugPanel.swift').read_text()

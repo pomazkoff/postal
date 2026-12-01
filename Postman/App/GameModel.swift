@@ -300,7 +300,8 @@ final class GameModel: ObservableObject {
         if progress.forceChapterIndex == chapterIndex, let base = progress.forceChapterBaseSteps {
             return max(0, min(chapter.lengthSteps, total - base))
         }
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - chapter.startStep))
+        let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
+        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
     }
 
     /// Форс двигает ленту даже если индекс бирки ещё не догнал главу.
@@ -310,7 +311,7 @@ final class GameModel: ObservableObject {
             let local = max(0, min(forced.lengthSteps, total - base))
             return forced.startStep + local
         }
-        return max(0, min(total, world.game.totalSteps))
+        return chapter.startStep + chapterSteps(total: total)
     }
 
     /// DEBUG-панель: total при форсе не публикуется заново, поэтому явно синхронизируем сцену.
@@ -503,7 +504,8 @@ final class GameModel: ObservableObject {
                 visitEngine = ChapterEngine(story: StoryConfig.load(chapter: chapterID),
                     store: ChapterStateStore(fileName: "chapter\(chapterID)_state.json"),
                     settlementName: { id in chapter.settlements.first { $0.id == id }?.name ?? id },
-                    gameStartDate: { [weak self] in self?.progress.gameStartDate })
+                    gameStartDate: { [weak self] in self?.progress.gameStartDate },
+                    startStep: chapter.startStep)
                 visitEngine.liveViewing = true
             }
             guard let card = visitEngine.interactWithResident(residentID) else { return }
@@ -541,6 +543,8 @@ final class GameModel: ObservableObject {
         let core = AppCore.shared
         core.clearNotificationState()
         core.switchToChapter(0) // syncEngine до hasLoaded не переключает главу — делаем явно.
+        engine = core.engine
+        bindEngine(engine)
         engine.resetStory()
         journal = nil
         showHeroCard = false
@@ -553,6 +557,32 @@ final class GameModel: ObservableObject {
         SoundPlayback.shared.forgetStories()
         installWorldStory(in: scene)
         scene.resetForNewStory()
+    }
+
+    /// Ручной возврат к началу текущей главы: якорь = текущий total, сюжет только этой главы с нуля.
+    /// Прошлые главы и счётчик HealthKit не трогаем.
+    func resetCurrentChapter() {
+        let total = steps.totalSteps
+        if progress.forceChapterIndex == chapterIndex {
+            progress.forceChapterBaseSteps = total
+        }
+        engine.resetToChapterStart(anchor: total)
+        journal = nil
+        showHeroCard = false
+        marshNote = nil
+        endResidentVisit()
+        pendingReturnCheck = false
+        historyAnchor = nil
+        let chapterIDs = StoryChronicle.factIDs(inChapter: chapter.id)
+        if !chapterIDs.isEmpty {
+            progress.historySeen = progress.historySeen.subtracting(chapterIDs)
+        }
+        let core = AppCore.shared
+        core.clearNotificationState()
+        core.syncEngine(total: total)
+        scene.jumpToSteps(worldSteps(total: total))
+        core.scheduleNoticesSoon()
+        objectWillChange.send()
     }
 
     // MARK: Private

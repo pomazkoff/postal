@@ -36,6 +36,9 @@ struct LogEntry: Codable, Hashable {
 /// Всё состояние главы 1 (Codable → Application Support/chapter1_state.json).
 struct ChapterState: Codable {
     var version = 1
+    /// Шаги «всего» на момент открытия главы. Локальный прогресс = total − якорь.
+    /// Нет ключа в старом сейве — при чтении подставляется startStep мировой ленты.
+    var anchorTotalSteps: Int? = nil
     var sortingDone = false
     var items: [String: ItemStatus] = [:]
     var opened: Set<String> = []
@@ -105,5 +108,60 @@ final class ChapterStateStore {
 
     func reset() {
         try? FileManager.default.removeItem(at: url)
+    }
+}
+
+
+/// Якорь шагов главы: новая глава считается от момента открытия, старый сейв не перематывается.
+enum ChapterAnchor {
+    /// Старый файл без поля: как раньше, от startStep мировой ленты.
+    static func resolved(_ stored: Int?, startStep: Int) -> Int {
+        stored ?? startStep
+    }
+
+    static func localSteps(total: Int, anchor: Int, length: Int, worldTotal: Int) -> Int {
+        let capped = min(max(0, total), worldTotal)
+        return max(0, min(length, capped - anchor))
+    }
+
+    /// Предыдущая глава уже была окончена в прошлом сеансе (ждали следующую), а не только что дошли.
+    static func previousAlreadyFinished(finished: Bool, lastSeenSteps: Int?, length: Int) -> Bool {
+        if finished { return true }
+        if let seen = lastSeenSteps, seen >= length { return true }
+        return false
+    }
+
+    /// Первое создание состояния.
+    /// Глава 1: якорь 0 — «всего» уже от gameStartDate.
+    /// Если предыдущую уже закончили раньше: якорь = текущий total, без шагов за ожидание.
+    /// Если только что дошли и чуть перешагнули: якорь = prevAnchor + prevLength, лишнее переносится.
+    static func firstOpenAnchor(chapterIndex: Int, total: Int,
+                                previousAlreadyFinished: Bool,
+                                previousAnchor: Int?, previousLength: Int) -> Int {
+        if chapterIndex <= 0 { return 0 }
+        if previousAlreadyFinished { return max(0, total) }
+        if let prev = previousAnchor { return prev + previousLength }
+        return max(0, total)
+    }
+
+    /// Открытые главы (якорь уже известен или мигрирован) идём до первой незавершённой.
+    /// Нет файла — глава ещё не открыта: остаёмся на ней, даже если global total уже далеко.
+    static func resolveIndex(startSteps: [Int], lengths: [Int], anchors: [Int?],
+                             total: Int, worldTotal: Int, forced: Int?) -> Int {
+        let count = min(startSteps.count, lengths.count, anchors.count)
+        guard count > 0 else { return 0 }
+        if let forced { return max(0, min(count - 1, forced)) }
+        var idx = 0
+        for i in 0..<count {
+            guard let stored = anchors[i] else { return i }
+            let anchor = resolved(stored, startStep: startSteps[i])
+            let local = localSteps(total: total, anchor: anchor, length: lengths[i], worldTotal: worldTotal)
+            if local >= lengths[i], i + 1 < count {
+                idx = i + 1
+                continue
+            }
+            return i
+        }
+        return idx
     }
 }

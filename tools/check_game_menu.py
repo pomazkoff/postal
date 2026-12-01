@@ -283,6 +283,8 @@ if "RoadMenuButton.pair" not in hud or "enum RoadMenuButton" not in logic:
 if ".blur(radius:" not in hud or ".blur(radius:" not in (ROOT / "Postman/UI/GameView.swift").read_text(encoding="utf-8"):
     fail("the open menu must blur both the road and the HUD")
 menu_view = (ROOT / "Postman/UI/GameMenuView.swift").read_text(encoding="utf-8")
+if "resetCurrentChapter()" not in menu_view or "menu.chapterRestart.title" not in menu_view:
+    fail("settings must offer a confirmed return to the start of this chapter")
 if "MenuTabLayout.columns" not in menu_view:
     fail("section tabs must use the 2×2 layout when a row is tight")
 if "showMenu" not in hud.split("if engine.isFinished", 1)[1].split("return .none", 1)[0]:
@@ -301,6 +303,8 @@ keys = [
     "menu.reminders.phone.allowed", "menu.reminders.phone.denied",
     "menu.reminders.phone.unknown", "menu.reminders.phone.quiet",
     "menu.reminders.openSettings", "menu.reminders.game.on", "menu.reminders.game.off",
+    "menu.chapterRestart", "menu.chapterRestart.note", "menu.chapterRestart.title",
+    "menu.chapterRestart.message", "menu.chapterRestart.confirm", "menu.chapterRestart.cancel",
 ]
 for key in keys:
     if f'"{key}"' not in en or f'"{key}"' not in ru:
