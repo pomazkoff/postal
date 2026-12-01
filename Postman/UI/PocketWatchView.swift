@@ -80,23 +80,27 @@ struct PocketWatchView: View {
             .allowsHitTesting(false)
     }
 
+    /// Цифры стоят в окошке циферблата фиксированного размера: им сжатие до 60% (шесть цифр в окошке).
     private func number(spec: HUDLayout.TextSpec, string: String) -> some View {
-        text(spec: spec, string: string, color: Self.ink, opacity: 0.95)
+        text(spec: spec, string: string, color: Self.ink, opacity: 0.95, floor: 0, minScale: 0.6)
     }
 
+    /// Подписи «сегодня» / «всего» — не мельче служебного размера шкалы.
     private func caption(spec: HUDLayout.TextSpec, string: String) -> some View {
-        text(spec: spec, string: string, color: Self.labelInk, opacity: 0.88)
+        text(spec: spec, string: string, color: Self.labelInk, opacity: 0.88,
+             floor: TypeRole.service.pt, minScale: TextFit.minScale)
     }
 
-    private func text(spec: HUDLayout.TextSpec, string: String, color: Color, opacity: Double) -> some View {
+    private func text(spec: HUDLayout.TextSpec, string: String, color: Color, opacity: Double,
+                      floor: CGFloat, minScale: CGFloat) -> some View {
         let m = mapper
         let squeeze = CGFloat(spec.squeezeX ?? 1)
         let width = m.length(spec.maxWidth ?? 600) / squeeze
         return Text(string)
-            .font(HUDFonts.font(spec.font, size: m.length(spec.size), weight: spec.weight))
+            .font(HUDFonts.font(spec.font, size: max(m.length(spec.size), floor), weight: spec.weight))
             .foregroundStyle(color.opacity(opacity))
             .lineLimit(1)
-            .minimumScaleFactor(0.3)
+            .minimumScaleFactor(minScale)
             .frame(width: width)
             .fixedSize(horizontal: false, vertical: true)
             .scaleEffect(x: squeeze, y: 1)

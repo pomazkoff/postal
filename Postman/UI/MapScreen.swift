@@ -367,31 +367,32 @@ struct MapScreen: View {
                         .accessibilityHidden(true)
                 }
                 Text(note.title)
-                    .font(Ink.title(m.length(48)))
+                    .font(Ink.title(.cardTitle))
                     .foregroundStyle(Ink.brown)
                     .accessibilityAddTraits(.isHeader)
                 Text(note.body)
-                    .font(Ink.font("hand", size: m.length(36)))
+                    .font(Ink.font("hand", .reading))
                     .foregroundStyle(Ink.pencil)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { self.note = nil } label: {
                     Text(L10n.text("map.close"))
-                        .font(Ink.title(m.length(36)))
+                        .font(Ink.title(.button))
                         .foregroundStyle(Ink.chalk)
-                        .frame(maxWidth: .infinity, minHeight: m.length(100))
+                        .frame(maxWidth: .infinity, minHeight: max(TextFit.minTap, m.length(100)))
                         .background(RoundedRectangle(cornerRadius: m.length(12), style: .continuous).fill(Theme.teal))
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(L10n.text("map.close"))
             }
             .padding(m.length(28))
-            .frame(width: m.length(820))
+            .frame(width: NoteCard.width(m))
             .background(
                 RoundedRectangle(cornerRadius: m.length(22), style: .continuous)
                     .fill(Theme.paper)
                     .overlay(RoundedRectangle(cornerRadius: m.length(22), style: .continuous).stroke(Theme.paperEdge, lineWidth: max(1, m.length(3))))
             )
             .accessibilityElement(children: .contain)
+            .noteScroll(m)
         }
     }
 
@@ -399,7 +400,8 @@ struct MapScreen: View {
         let e = UIArt.entry("tag_small")
         let k = m.scale
         let ts = ParchmentLayout.tagScale
-        return TagArt(line1: line1, line2: line2, k: k, small: true, scale: ts)
+        return TagArt(line1: line1, line2: line2, k: k, small: true, scale: ts,
+                      role1: .note, role2: .service, maxPaperWidth: 140)
             .saturation(dim ? 0.3 : 1)
             .opacity(dim ? 0.62 : 1)
             .pinned(size: CGSize(width: e.width * k * ts, height: e.height * k * ts),
@@ -533,21 +535,27 @@ struct MapScreen: View {
     @ViewBuilder
     private func chrome(_ map: ParchmentMap, m: FrameMapper, mountains: Bool, swamps: Bool, stvor: Bool) -> some View {
         let k = m.scale
+        let region = stvor && game.chapter.id >= 4 ? L10n.text("map.stvor")
+            : swamps && game.chapter.id >= 3 ? L10n.text("map.swamps")
+            : mountains && !valleySheet ? L10n.text("map.mountains") : L10n.text("map.region")
+        let plaqueSub = !mountains && !valleySheet
+            ? L10n.text("map.valleyOnly")
+            : L10n.format("map.chapterDay", game.chapter.id, dayNumber)
         PlacedArt(name: "plaque", m: m, at: CGPoint(x: 300, y: 250), scale: 520 / 660) { e, f in
-            Text(stvor && game.chapter.id >= 4 ? L10n.text("map.stvor")
-                 : swamps && game.chapter.id >= 3 ? L10n.text("map.swamps")
-                 : mountains && !valleySheet ? L10n.text("map.mountains") : L10n.text("map.region"))
-                .font(Ink.title(84 * f))
+            Text(region)
+                .font(Ink.title(max(84 * f, TypeRole.cardTitle.pt)))
                 .foregroundStyle(Ink.brown)
+                .lineLimit(1).minimumScaleFactor(TextFit.minScale)
+                .frame(width: 500 * f)
                 .position(x: 310 * f, y: 150 * f)
-            Text(!mountains && !valleySheet
-                 ? L10n.text("map.valleyOnly")
-                 : L10n.format("map.chapterDay", game.chapter.id, dayNumber))
-                .font(Ink.label(40 * f))
+            Text(plaqueSub)
+                .font(Ink.label(.note))
                 .foregroundStyle(Ink.brown.opacity(0.8))
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: 480 * f)
-                .position(x: 310 * f, y: 228 * f)
+                .multilineTextAlignment(.center)
+                .lineLimit(2).minimumScaleFactor(TextFit.minScale)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: 500 * f)
+                .position(x: 310 * f, y: 236 * f)
         }
         .allowsHitTesting(false)
 
@@ -564,7 +572,7 @@ struct MapScreen: View {
                 .frame(width: map.compass.w * k, height: map.compass.h * k)
                 .shadow(color: .black.opacity(0.3), radius: 6 * k, x: 8 * k, y: 10 * k)
             Text(L10n.text("map.north"))
-                .font(Ink.title(46 * k))
+                .font(Ink.title(max(46 * k, TypeRole.service.pt)))
                 .foregroundStyle(Ink.brown)
                 .offset(y: -(map.compass.h / 2 + 26) * k)
         }
@@ -573,24 +581,20 @@ struct MapScreen: View {
 
         let total = valleySheet || mountains ? game.chapter.lengthSteps : map.lengthSteps
         let counted = valleySheet || mountains ? step : sheetStep
-        PlacedArt(name: "tag", m: m, at: CGPoint(x: 300, y: 2380), scale: 420 / 437, rotation: 3) { e, f in
-            Text(L10n.format("map.stepsOf", Format.steps(min(counted, total)), Format.steps(total)))
-                .font(Ink.title(46 * f))
-                .foregroundStyle(Ink.brown)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .frame(width: 270 * f)
-                .position(x: 225 * f, y: 80 * f)
-            Text(mountains && !valleySheet
-                 ? L10n.format("map.chapterProgress", game.chapter.id, dayNumber)
-                 : valleySheet
-                    ? L10n.plural("map.stepWord", min(step, total)) + " · " + L10n.format("map.day", dayNumber)
-                    : L10n.format("map.elsewhere", game.chapter.title, Format.steps(step)))
-                .font(Ink.label(36 * f))
-                .foregroundStyle(Ink.brown.opacity(0.8))
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .frame(width: 270 * f)
-                .position(x: 225 * f, y: 146 * f)
-        }
+        let stepsLine = L10n.format("map.stepsOf", Format.steps(min(counted, total)), Format.steps(total))
+        let stepsSub = mountains && !valleySheet
+            ? L10n.format("map.chapterProgress", game.chapter.id, dayNumber)
+            : valleySheet
+                ? L10n.plural("map.stepWord", min(step, total)) + " · " + L10n.format("map.day", dayNumber)
+                : L10n.format("map.elsewhere", game.chapter.title, Format.steps(step))
+        let stepsTag = UIArt.entry("tag")
+        let stepsScale: CGFloat = 420 / 437
+        let stepsCenter = m.point(300, 2380)
+        TagArt(line1: stepsLine, line2: stepsSub, k: k, scale: stepsScale, role1: .tagMain, role2: .note,
+               maxPaperWidth: max(stepsTag.body.width * k * stepsScale, 2 * (stepsCenter.x - 8)))
+            .pinned(size: CGSize(width: stepsTag.width * k * stepsScale, height: stepsTag.height * k * stepsScale),
+                    anchor: CGPoint(x: stepsTag.bodyCenter.x * k * stepsScale, y: stepsTag.bodyCenter.y * k * stepsScale),
+                    at: stepsCenter, rotation: 3)
         .allowsHitTesting(false)
 
         if engine.isFinished {
@@ -804,27 +808,28 @@ struct MarshNote: View {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: onClose)
                 VStack(alignment: .leading, spacing: m.length(16)) {
                     Text(title)
-                        .font(Ink.title(m.length(52)))
+                        .font(Ink.title(.cardTitle))
                         .foregroundStyle(Ink.brown)
                         .accessibilityAddTraits(.isHeader)
                     Text(text)
-                        .font(Ink.font("hand", size: m.length(36)))
+                        .font(Ink.font("hand", .reading))
                         .foregroundStyle(Ink.pencil)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(action: onClose) {
                         Text(L10n.text("map.close"))
-                            .font(Ink.title(m.length(36)))
+                            .font(Ink.title(.button))
                             .foregroundStyle(Ink.chalk)
-                            .frame(maxWidth: .infinity, minHeight: m.length(100))
+                            .frame(maxWidth: .infinity, minHeight: max(TextFit.minTap, m.length(100)))
                             .background(RoundedRectangle(cornerRadius: m.length(12), style: .continuous).fill(Theme.teal))
                     }
                     .buttonStyle(PressStyle())
                 }
                 .padding(m.length(28))
-                .frame(width: m.length(860))
+                .frame(width: NoteCard.width(m))
                 .background(
                     RoundedRectangle(cornerRadius: m.length(22), style: .continuous).fill(Theme.paper)
                 )
+                .noteScroll(m)
             }
         }
     }
@@ -844,31 +849,32 @@ struct HeroNote: View {
                         .frame(maxWidth: m.length(280), maxHeight: m.length(420))
                         .accessibilityHidden(true)
                     Text(L10n.text("app.title"))
-                        .font(Ink.title(m.length(52)))
+                        .font(Ink.title(.cardTitle))
                         .foregroundStyle(Ink.brown)
                         .accessibilityAddTraits(.isHeader)
                     Text(L10n.text("onboarding.card0.body"))
-                        .font(Ink.font("hand", size: m.length(36)))
+                        .font(Ink.font("hand", .reading))
                         .foregroundStyle(Ink.pencil)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(action: onClose) {
                         Text(L10n.text("map.close"))
-                            .font(Ink.title(m.length(36)))
+                            .font(Ink.title(.button))
                             .foregroundStyle(Ink.chalk)
-                            .frame(maxWidth: .infinity, minHeight: m.length(100))
+                            .frame(maxWidth: .infinity, minHeight: max(TextFit.minTap, m.length(100)))
                             .background(RoundedRectangle(cornerRadius: m.length(12), style: .continuous).fill(Theme.teal))
                     }
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(L10n.text("map.close"))
                 }
                 .padding(m.length(28))
-                .frame(width: m.length(860))
+                .frame(width: NoteCard.width(m))
                 .background(
                     RoundedRectangle(cornerRadius: m.length(22), style: .continuous)
                         .fill(Theme.paper)
                         .overlay(RoundedRectangle(cornerRadius: m.length(22), style: .continuous).stroke(Theme.paperEdge, lineWidth: max(1, m.length(3))))
                 )
                 .accessibilityElement(children: .contain)
+                .noteScroll(m)
             }
         }
     }

@@ -59,12 +59,12 @@ struct HistoryScrollView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: m.length(28)) {
                         Text(L10n.text("history.title"))
-                            .font(Ink.title(m.length(64)))
+                            .font(Ink.title(.display))
                             .foregroundStyle(Ink.brown)
                             .accessibilityAddTraits(.isHeader)
                         if facts.isEmpty {
                             Text(L10n.text("history.empty"))
-                                .font(Ink.font("hand", size: m.length(44)))
+                                .font(Ink.font("hand", .reading))
                                 .foregroundStyle(Ink.pencil)
                                 .fixedSize(horizontal: false, vertical: true)
                         } else {
@@ -72,7 +72,7 @@ struct HistoryScrollView: View {
                             ForEach(Array(facts.enumerated()), id: \.element.id) { index, fact in
                                 if index == 0 || chapters[index] != chapters[index - 1] {
                                     Text(fact.chapterTitle)
-                                        .font(Ink.title(m.length(40)))
+                                        .font(Ink.title(.heading))
                                         .foregroundStyle(Ink.brown.opacity(0.8))
                                 }
                                 VStack(alignment: .leading, spacing: 0) {
@@ -115,12 +115,12 @@ struct HistoryScrollView: View {
     private func factBlock(_ fact: HistoryFact, m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(12)) {
             Text(fact.heading)
-                .font(Ink.title(m.length(48)))
+                .font(Ink.title(.heading))
                 .foregroundStyle(Ink.brown)
                 .fixedSize(horizontal: false, vertical: true)
             pictures(fact, m: m)
             Text(fact.text)
-                .font(Ink.font("hand", size: m.length(42)))
+                .font(Ink.font("hand", .reading))
                 .foregroundStyle(Ink.pencil)
                 .fixedSize(horizontal: false, vertical: true)
         }

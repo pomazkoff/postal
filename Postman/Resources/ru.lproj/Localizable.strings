@@ -358,6 +358,12 @@
 "menu.map" = "Карта";
 "menu.bag" = "Сумка";
 "menu.settings" = "Настройки";
+"menu.textSize" = "Размер текста";
+"menu.textSize.normal" = "Обычный";
+"menu.textSize.large" = "Крупный";
+"menu.textSize.huge" = "Огромный";
+"menu.textSize.sample" = "Так будет написано письмо.";
+"menu.textSize.note" = "Меняет надписи во всей игре. Если бирка не вмещает слова, они пишутся на бумажке.";
 "menu.language" = "Язык";
 "menu.language.system" = "Системный";
 "menu.language.ru" = "Русский";

@@ -98,7 +98,7 @@ struct LetterScreen: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !heading.isEmpty {
                     Text(heading)
-                        .font(Ink.label(m.length(30)))
+                        .font(Ink.label(.note))
                         .foregroundStyle(Ink.brown.opacity(0.6))
                         .padding(.bottom, m.length(14))
                 }
@@ -107,16 +107,16 @@ struct LetterScreen: View {
                         TapeText(text: p.text, width: size.width, k: k)
                     } else {
                         Text(engine.resolve(p.text))
-                            .font(Ink.font(p.font, size: m.length(p.font == "hand" ? 46 : 40)))
+                            .font(Ink.font(p.font, p.font == "hand" ? .reading : .readingPrint))
                             .foregroundStyle(Ink.color(p.font))
-                            .lineSpacing(m.length(p.font == "hand" ? 6 : 10))
+                            .lineSpacing(p.font == "hand" ? 3 : 4)
                             .frame(width: size.width, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if count > 1 {
                     Text(page + 1 < count ? L10n.text("letter.next") : L10n.text("letter.start"))
-                        .font(Ink.label(m.length(30)))
+                        .font(Ink.label(.note))
                         .foregroundStyle(Ink.brown.opacity(0.55))
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.top, m.length(8))
@@ -147,9 +147,11 @@ struct LetterScreen: View {
                 VStack(spacing: 2 * f) {
                     ForEach(Array(r.address.enumerated()), id: \.offset) { _, line in
                         Text(engine.resolve(line))
-                            .font(item.kind == "secret" ? Ink.font("tape", size: 30 * f) : Ink.font("hand", size: 34 * f))
+                            .font(item.kind == "secret" ? Ink.font("tape", .note) : Ink.font("hand", .note))
                             .foregroundStyle(Ink.pencil)
-                            .lineLimit(1).minimumScaleFactor(0.5)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2).minimumScaleFactor(TextFit.minScale)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(width: e.body.width * 0.62 * f)
@@ -174,7 +176,7 @@ struct LetterScreen: View {
                 if let date = r.attachmentDate {
                     let d = e.anchor("date")
                     Text(engine.resolve(date))
-                        .font(Ink.font("draft", size: 30 * f))
+                        .font(Ink.font("draft", .service))
                         .foregroundStyle(Ink.brown)
                         .position(x: d.x * f, y: d.y * f)
                 }
@@ -195,7 +197,7 @@ struct LetterScreen: View {
             let baked = BakedArt.caption(for: item.reader?.attachment)
             let shown = baked.map { c + "\n" + $0 } ?? c
             Text(shown)
-                .font(Ink.label(m.length(32)))
+                .font(Ink.label(.note))
                 .foregroundStyle(Ink.chalk.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .frame(width: m.length(620))
@@ -232,7 +234,9 @@ struct LetterScreen: View {
         return Button(action: onClose) {
             ArtView(name: "btn_bag", k: m.scale) { e, f in
                 Text(L10n.text("letter.bag"))
-                    .font(Ink.label(34 * f))
+                    .font(Ink.label(.button))
+                    .lineLimit(1).minimumScaleFactor(TextFit.minScale)
+                    .fixedSize()
                     .foregroundStyle(Ink.chalk)
                     .shadow(color: .black.opacity(0.5), radius: 0, x: 0, y: 1.5 * f)
                     .position(x: e.bodyCenter.x * f, y: (e.body.maxY + 4) * f)
@@ -248,18 +252,19 @@ struct LetterScreen: View {
 }
 
 /// Текст на обрывках телеграфной ленты: по строке на обрывок (письмо Пимена).
+/// Строки режутся по ширине обрывка шрифтом шкалы (.note), обрывок растёт по высоте под строку.
 struct TapeText: View {
     let text: String
     let width: CGFloat
     let k: CGFloat
 
-    private var strips: [String] {
+    private func strips(size: CGFloat, room: CGFloat) -> [String] {
         var out: [String] = []
         for line in text.split(separator: "\n") {
             var cur = ""
             for word in line.split(separator: " ") {
                 let next = cur.isEmpty ? String(word) : cur + " " + String(word)
-                if next.count > 34 && !cur.isEmpty {
+                if !cur.isEmpty && TextFit.width(next, key: "Oswald", size: size, weight: 420) > room {
                     out.append(cur); cur = String(word)
                 } else {
                     cur = next
@@ -273,18 +278,22 @@ struct TapeText: View {
     var body: some View {
         let e = UIArt.entry("tape_line")
         let scale = min(1, width / max(1, e.width * k))
+        let size = TypeRole.note.pt
+        let stripW = e.width * k * scale
+        let pad = 24 * k * scale
+        let stripH = max(e.height * k * scale, size * 1.45)
         VStack(alignment: .leading, spacing: 10 * k) {
-            ForEach(Array(strips.enumerated()), id: \.offset) { i, s in
+            ForEach(Array(strips(size: size, room: stripW - pad * 2).enumerated()), id: \.offset) { i, s in
                 ZStack {
                     Image(uiImage: HUDImages.image(e.image))
                         .resizable()
-                        .frame(width: e.width * k * scale, height: e.height * k * scale)
+                        .frame(width: stripW, height: stripH)
                     Text(s)
-                        .font(Ink.font("tape", size: 30 * k * scale))
+                        .font(Ink.font("tape", size: size))
                         .foregroundStyle(Color(red: 0.16, green: 0.13, blue: 0.10))
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .padding(.horizontal, 24 * k * scale)
-                        .frame(width: e.width * k * scale)
+                        .lineLimit(1).minimumScaleFactor(TextFit.minScale)
+                        .padding(.horizontal, pad)
+                        .frame(width: stripW)
                 }
                 .rotationEffect(.degrees(i % 2 == 0 ? -0.8 : 0.9))
                 .offset(x: CGFloat(i % 3) * 4 * k)
@@ -294,25 +303,30 @@ struct TapeText: View {
 }
 
 /// Круглый фиолетовый штемпель с двумя строками (место · дата).
+/// Строки — служебный размер шкалы; если не влезают в круг, круг растёт.
 struct StampView: View {
     let lines: [String]
     let k: CGFloat
 
     var body: some View {
+        let size = TypeRole.service.pt
+        let longest = lines.map { TextFit.width($0, key: "Oswald", size: size * TextFit.minScale, weight: 420) }.max() ?? 0
+        let inner = max(130 * k, longest + 6)
+        let d = inner / 130 * 192
         ZStack {
             Image(uiImage: HUDImages.image(UIArt.entry("stamp_violet").image))
                 .resizable()
-                .frame(width: 192 * k, height: 192 * k)
-            VStack(spacing: 2 * k) {
+                .frame(width: d, height: d)
+            VStack(spacing: 1) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
                     Text(l)
-                        .font(Ink.font("draft", size: 26 * k))
+                        .font(Ink.font("draft", size: size))
                         .foregroundStyle(Ink.violet.opacity(0.8))
-                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .lineLimit(1).minimumScaleFactor(TextFit.minScale)
                 }
             }
-            .frame(width: 130 * k)
+            .frame(width: inner)
         }
-        .frame(width: 192 * k, height: 192 * k)
+        .frame(width: d, height: d)
     }
 }

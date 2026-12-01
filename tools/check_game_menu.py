@@ -297,7 +297,7 @@ keys = [
     "menu.quest.title", "menu.quest.empty", "menu.quest.done",
     "menu.people.title", "menu.people.empty", "menu.people.a11y",
     "menu.about.title", "menu.about.body", "menu.map", "menu.bag",
-    "menu.settings", "menu.language", "menu.language.system", "menu.language.ru",
+    "menu.settings", "menu.textSize", "menu.textSize.normal", "menu.textSize.large", "menu.textSize.huge", "menu.textSize.sample", "menu.textSize.note", "menu.language", "menu.language.system", "menu.language.ru",
     "menu.language.en", "menu.language.note", "menu.language.system.note",
     "menu.reminders", "menu.reminders.note",
     "menu.reminders.phone.allowed", "menu.reminders.phone.denied",

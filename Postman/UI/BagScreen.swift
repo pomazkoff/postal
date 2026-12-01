@@ -50,7 +50,10 @@ struct BagScreen: View {
         let hole = e.anchor("hole")
         let k = m.scale
         return ZStack {
-            TagArt(line1: L10n.text("bag.title"), line2: L10n.text("bag.withYou"), k: k, size2: 34)
+            TagArt(line1: L10n.text("bag.title"), line2: L10n.text("bag.withYou"), k: k,
+                   role1: .heading, role2: .note,
+                   maxPaperWidth: TagArt.maxPaper(hole: m.point(titleHole.x, titleHole.y), tag: "tag", scale: k,
+                                                  screenWidth: m.size.width))
                 .pinned(size: CGSize(width: e.width * k, height: e.height * k),
                         anchor: CGPoint(x: hole.x * k, y: hole.y * k),
                         at: m.point(titleHole.x, titleHole.y), rotation: -2)
@@ -96,17 +99,8 @@ struct BagScreen: View {
         let hole = e.anchor("hole")
         let f = m.scale * 0.72
         return ZStack {
-            ArtView(name: "tag_small", k: m.scale, scale: 0.72) { entry, scale in
-                let top = entry.anchor("line1")
-                let bottom = entry.anchor("line2")
-                Text(L10n.text("bag.more"))
-                    .font(Ink.title(36 * scale))
-                    .foregroundStyle(Ink.brown)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: entry.value("textWidth") * scale)
-                    .position(x: top.x * scale, y: (top.y + bottom.y) / 2 * scale)
-            }
+            TagArt(line1: L10n.text("bag.more"), line2: " ", k: m.scale, small: true, scale: 0.72,
+                   role1: .note, maxPaperWidth: 200)
             .pinned(size: CGSize(width: e.width * f, height: e.height * f),
                     anchor: CGPoint(x: hole.x * f, y: hole.y * f),
                     at: CGPoint(x: m.length(585), y: m.length(70)))
@@ -170,17 +164,7 @@ struct BagScreen: View {
         let x = 585.0
         let y = 90.0
         return ZStack {
-            ArtView(name: "tag", k: m.scale, scale: tagScale) { entry, scale in
-                let top = entry.anchor("line1")
-                let bottom = entry.anchor("line2")
-                Text(title)
-                    .font(Ink.title(32 * scale))
-                    .foregroundStyle(Ink.brown)
-                    .lineLimit(1)
-                    .minimumScaleFactor(1)
-                    .frame(width: entry.value("textWidth") * scale)
-                    .position(x: top.x * scale, y: (top.y + bottom.y) / 2 * scale)
-            }
+            TagArt(line1: title, line2: " ", k: m.scale, scale: tagScale, role1: .heading, maxPaperWidth: 260)
             .pinned(size: CGSize(width: e.width * f, height: e.height * f),
                     anchor: CGPoint(x: hole.x * f, y: hole.y * f),
                     at: CGPoint(x: m.length(x), y: m.length(y)), rotation: onLeft ? -2 : 2)
@@ -193,7 +177,8 @@ struct BagScreen: View {
 
     private func shelf(_ left: StoryConfig.Item?, _ right: StoryConfig.Item?, empty: String?,
                        handed: (Bool, Bool), handoff: (String?, String?) = (nil, nil), m: FrameMapper) -> some View {
-        let height = 310.0
+        // Крупный текст: бирки из бумаги выше пластилиновых, полка раздвигается.
+        let height = 310.0 * Double(max(1, TextScale.factor))
         let shelfY = 8.0
         let baseY = shelfY + 22
         let tagY = shelfY + 108
@@ -251,26 +236,8 @@ struct BagScreen: View {
         let size = CGSize(width: e.width * f, height: e.height * f)
         let anchor = CGPoint(x: hole.x * f, y: hole.y * f)
         let spot = CGPoint(x: m.length(at.x), y: m.length(at.y))
-        return ArtView(name: "tag", k: m.scale, scale: 0.9) { entry, scale in
-            let w = entry.value("textWidth") * scale
-            let l1 = entry.anchor("line1")
-            let l2 = entry.anchor("line2")
-            Text(line1)
-                .font(Ink.title(42 * scale))
-                .foregroundStyle(Ink.brown)
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
-                .frame(width: w)
-                .position(x: l1.x * scale, y: l1.y * scale)
-            Text(line2)
-                .font(Ink.label(28 * scale))
-                .foregroundStyle(Ink.brown.opacity(0.9))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.55)
-                .frame(width: w, height: 72 * scale)
-                .position(x: l2.x * scale, y: (l2.y + 10) * scale)
-        }
+        return TagArt(line1: line1, line2: line2, k: m.scale, scale: 0.9, role1: .tagMain, role2: .note,
+                      maxPaperWidth: TagArt.maxPaper(hole: spot, tag: "tag", scale: f, screenWidth: m.length(1170)))
         .contentShape(Rectangle())
         .onTapGesture { action?() }
         .accessibilityElement(children: .ignore)

@@ -24,6 +24,7 @@ struct GameMenuView: View {
     @State private var auth: UNAuthorizationStatus = .notDetermined
     @State private var page: Page = .quest
     @State private var confirmChapterRestart = false
+    @ObservedObject private var textScale = TextScale.shared
 
     private enum Page: CaseIterable {
         case quest, people, about, settings
@@ -49,12 +50,14 @@ struct GameMenuView: View {
         FrameScreen(dim: 0.16) { m in
             let desk = deskLayout(m)
             ZStack {
-                PlacedArt(name: "plaque", m: m, at: CGPoint(x: 585, y: 292), scale: 0.5) { e, f in
+                PlacedArt(name: "plaque", m: m, at: CGPoint(x: 585, y: 292),
+                          scale: Plaque.scale(for: [L10n.text("menu.title")], role: .cardTitle, base: 0.5, k: m.scale,
+                                              share: 420 / 548)) { e, f in
                     Text(L10n.text("menu.title"))
-                        .font(Ink.title(92 * f))
+                        .font(Ink.title(.cardTitle))
                         .foregroundStyle(Ink.brown)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(TextFit.minScale)
                         .frame(width: 420 * f)
                         .position(x: e.anchor("text").x * f, y: e.anchor("text").y * f)
                         .accessibilityAddTraits(.isHeader)
@@ -69,6 +72,8 @@ struct GameMenuView: View {
                 tagButton(L10n.text("menu.bag"), at: CGPoint(x: 920, y: 2036), rotation: 5, m: m, action: onBag)
                 ArrowButton(title: L10n.text("menu.close"), m: m, bottom: closeBottom(m), action: onClose)
             }
+            // Смена «Размера текста» пересобирает стол; выбранный раздел живёт в GameMenuView и не сбрасывается.
+            .id(textScale.size)
         }
         .onAppear { SoundPlayback.shared.effect("ui_paper_open") }
         .onDisappear { SoundPlayback.shared.effect("ui_paper_close") }
@@ -144,20 +149,44 @@ struct GameMenuView: View {
     }
 
     /// Крупная бирка: подпись может занять две строки, зона нажатия — вся бумага.
+    /// Если подпись по шкале не влезает в пластилин (слово шире строки или две строки выше бирки),
+    /// бирка рисуется тянущейся бумагой на том же месте.
+    @ViewBuilder
     private func tabTag(_ title: String, m: FrameMapper, scale: CGFloat) -> some View {
-        ArtView(name: "tag", k: m.scale, scale: scale) { e, f in
-            let w = e.value("textWidth") * f
-            let top = e.anchor("line1")
-            let bottom = e.anchor("line2")
-            Text(title)
-                .font(Ink.title(48 * f))
-                .foregroundStyle(Ink.brown)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .frame(width: w, height: max(bottom.y - top.y + 80, 90) * f)
-                .position(x: top.x * f, y: (top.y + bottom.y) / 2 * f)
+        let e = UIArt.entry("tag")
+        let f = m.scale * scale
+        let w = e.value("textWidth") * f
+        let top = e.anchor("line1")
+        let bottom = e.anchor("line2")
+        let boxH = max(bottom.y - top.y + 80, 90) * f
+        let size = TypeRole.button.pt
+        let words = title.split(separator: " ").map(String.init)
+        let wordFits = words.allSatisfy { TextFit.fits($0, key: "YesevaOne", size: size, width: w) }
+        let lines = TextFit.fits(title, key: "YesevaOne", size: size, width: w) ? 1 : 2
+        if wordFits && CGFloat(lines) * size * TextFit.minScale * 1.2 <= boxH {
+            ArtView(name: "tag", k: m.scale, scale: scale) { e, f in
+                Text(title)
+                    .font(Ink.title(size))
+                    .foregroundStyle(Ink.brown)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(TextFit.minScale)
+                    .frame(width: w, height: boxH)
+                    .position(x: top.x * f, y: (top.y + bottom.y) / 2 * f)
+            }
+        } else {
+            TagPaper(line1: title, line2: "", s1: size, s2: size,
+                     minSize: CGSize(width: e.body.width * f, height: e.body.height * f),
+                     maxWidth: e.width * f)
+                .frame(width: e.width * f, height: e.height * f)
         }
+    }
+
+    /// Ширина колонки листа (pt): бумажные бирки внутри не шире её.
+    private func columnWidth(_ m: FrameMapper) -> CGFloat {
+        let e = UIArt.entry("sheet")
+        let tl = e.anchor("textTL"), br = e.anchor("textBR")
+        return (br.x - tl.x) * deskLayout(m).sheetScale * m.scale
     }
 
     private func paperSheet(_ m: FrameMapper, scale: CGFloat) -> some View {
@@ -193,11 +222,11 @@ struct GameMenuView: View {
         }()
         return VStack(alignment: .leading, spacing: m.length(18)) {
             Text(L10n.text("menu.quest.title"))
-                .font(Ink.title(m.length(56)))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             Text(body)
-                .font(Ink.font("hand", size: m.length(46)))
+                .font(Ink.font("hand", .reading))
                 .foregroundStyle(Ink.pencil)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -207,12 +236,12 @@ struct GameMenuView: View {
     private func peopleSection(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(28)) {
             Text(L10n.text("menu.people.title"))
-                .font(Ink.title(m.length(56)))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             if people.isEmpty {
                 Text(L10n.text("menu.people.empty"))
-                    .font(Ink.font("hand", size: m.length(46)))
+                    .font(Ink.font("hand", .reading))
                     .foregroundStyle(Ink.pencil)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -234,11 +263,11 @@ struct GameMenuView: View {
             }
             VStack(alignment: .leading, spacing: m.length(8)) {
                 Text(person.name)
-                    .font(Ink.title(m.length(44)))
+                    .font(Ink.title(.heading))
                     .foregroundStyle(Ink.brown)
                 if !person.text.isEmpty {
                     Text(person.text)
-                        .font(Ink.font("hand", size: m.length(32)))
+                        .font(Ink.font("hand", .body))
                         .foregroundStyle(Ink.pencil)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -254,11 +283,11 @@ struct GameMenuView: View {
     private func about(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(16)) {
             Text(L10n.text("menu.about.title"))
-                .font(Ink.title(m.length(56)))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.text("menu.about.body"))
-                .font(Ink.font("hand", size: m.length(44)))
+                .font(Ink.font("hand", .reading))
                 .foregroundStyle(Ink.pencil)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -268,9 +297,10 @@ struct GameMenuView: View {
     private func settings(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(28)) {
             Text(L10n.text("menu.settings"))
-                .font(Ink.title(m.length(56)))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
+            textSize(m)
             language(m)
             reminders(m)
             sound(m)
@@ -284,11 +314,11 @@ struct GameMenuView: View {
     private func sound(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(14)) {
             Text(L10n.text("menu.sound"))
-                .font(Ink.label(m.length(34)))
+                .font(Ink.label(.heading))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.text("menu.sound.effects"))
-                .font(Ink.label(m.length(30)))
+                .font(Ink.label(.button))
                 .foregroundStyle(Ink.brown)
             soundRow(level: effectsLevel, m: m) { pick in
                 effectsLevel = pick
@@ -296,7 +326,7 @@ struct GameMenuView: View {
                 SoundPlayback.shared.applyLevels()
             }
             Text(L10n.text("menu.sound.ambience"))
-                .font(Ink.label(m.length(30)))
+                .font(Ink.label(.button))
                 .foregroundStyle(Ink.brown)
             soundRow(level: ambienceLevel, m: m) { pick in
                 ambienceLevel = pick
@@ -304,7 +334,7 @@ struct GameMenuView: View {
                 SoundPlayback.shared.applyLevels()
             }
             Text(L10n.text("menu.sound.note"))
-                .font(Ink.font("hand", size: m.length(30)))
+                .font(Ink.font("hand", .note))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -314,20 +344,22 @@ struct GameMenuView: View {
     private func chapterRestart(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(14)) {
             Text(L10n.text("menu.chapterRestart"))
-                .font(Ink.label(m.length(34)))
+                .font(Ink.label(.heading))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.text("menu.chapterRestart.note"))
-                .font(Ink.font("hand", size: m.length(30)))
+                .font(Ink.font("hand", .note))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
             Button { confirmChapterRestart = true } label: {
                 Text(L10n.text("menu.chapterRestart"))
-                    .font(Ink.title(m.length(32)))
+                    .font(Ink.title(.button))
                     .foregroundStyle(Ink.stampRed)
                     .underline()
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: TextFit.minTap, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel(L10n.text("menu.chapterRestart"))
@@ -351,7 +383,8 @@ struct GameMenuView: View {
                 Button { set(item) } label: {
                     TagArt(line1: soundTitle(item),
                            line2: selected ? "·" : " ",
-                           k: m.scale, small: true, scale: 0.92, size1: 60, size2: 32)
+                           k: m.scale, small: true, scale: 0.92, role1: .button, role2: .tagSub,
+                           maxPaperWidth: columnWidth(m))
                         .saturation(selected ? 1 : 0.3)
                 }
                 .buttonStyle(PressStyle())
@@ -364,19 +397,19 @@ struct GameMenuView: View {
     private func language(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(14)) {
             Text(L10n.text("menu.language"))
-                .font(Ink.label(m.length(34)))
+                .font(Ink.label(.heading))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             languageTag(.system, title: L10n.text("menu.language.system"), m)
             languageTag(.ru, title: L10n.text("menu.language.ru"), m)
             languageTag(.en, title: L10n.text("menu.language.en"), m)
             Text(L10n.text("menu.language.note"))
-                .font(Ink.font("hand", size: m.length(30)))
+                .font(Ink.font("hand", .note))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
             if AppLanguage.choice == .system {
                 Text(L10n.text("menu.language.system.note"))
-                    .font(Ink.font("hand", size: m.length(30)))
+                    .font(Ink.font("hand", .note))
                     .foregroundStyle(Ink.graphite)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -384,10 +417,41 @@ struct GameMenuView: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// «Размер текста»: множитель шкалы TypeRole для всей игры. Образец — строка письма почерком.
+    private func textSize(_ m: FrameMapper) -> some View {
+        VStack(alignment: .leading, spacing: m.length(14)) {
+            Text(L10n.text("menu.textSize"))
+                .font(Ink.label(.heading))
+                .foregroundStyle(Ink.brown)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(TextSize.allCases, id: \.self) { item in
+                let selected = textScale.size == item
+                Button { textScale.set(item) } label: {
+                    TagArt(line1: L10n.text(item.titleKey), line2: selected ? "·" : " ", k: m.scale, small: true,
+                           scale: 0.92, role1: .button, role2: .tagSub, maxPaperWidth: columnWidth(m))
+                        .saturation(selected ? 1 : 0.25)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(L10n.text(item.titleKey))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Text(L10n.text("menu.textSize.sample"))
+                .font(Ink.font("hand", .reading))
+                .foregroundStyle(Ink.pencil)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(L10n.text("menu.textSize.note"))
+                .font(Ink.font("hand", .note))
+                .foregroundStyle(Ink.graphite)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
     private func languageTag(_ choice: LanguageChoice, title: String, _ m: FrameMapper) -> some View {
         let selected = AppLanguage.choice == choice
         return Button { game.setLanguage(choice) } label: {
-            TagArt(line1: title, line2: selected ? "·" : " ", k: m.scale, small: true, scale: 0.92, size1: 64, size2: 34)
+            TagArt(line1: title, line2: selected ? "·" : " ", k: m.scale, small: true, scale: 0.92,
+                   role1: .button, role2: .tagSub, maxPaperWidth: columnWidth(m))
                 .saturation(selected ? 1 : 0.25)
         }
         .buttonStyle(PressStyle())
@@ -398,19 +462,19 @@ struct GameMenuView: View {
     private func reminders(_ m: FrameMapper) -> some View {
         VStack(alignment: .leading, spacing: m.length(14)) {
             Text(L10n.text("menu.reminders"))
-                .font(Ink.label(m.length(34)))
+                .font(Ink.label(.heading))
                 .foregroundStyle(Ink.brown)
                 .accessibilityAddTraits(.isHeader)
             Text(L10n.text("menu.reminders.note"))
-                .font(Ink.font("hand", size: m.length(30)))
+                .font(Ink.font("hand", .note))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
             Text(wakeLine)
-                .font(Ink.font("hand", size: m.length(28)))
+                .font(Ink.font("hand", .note))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
             Text(L10n.text(phoneStatusKey))
-                .font(Ink.font("hand", size: m.length(32)))
+                .font(Ink.font("hand", .body))
                 .foregroundStyle(Ink.pencil)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(L10n.text(phoneStatusKey))
@@ -419,10 +483,12 @@ struct GameMenuView: View {
             if auth == .denied {
                 Button { openSettings() } label: {
                     Text(L10n.text("menu.reminders.openSettings"))
-                        .font(Ink.title(m.length(32)))
+                        .font(Ink.title(.button))
                         .foregroundStyle(Ink.stampRed)
                         .underline()
                         .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, minHeight: TextFit.minTap, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(L10n.text("menu.reminders.openSettings"))
@@ -433,7 +499,8 @@ struct GameMenuView: View {
     private func reminderTag(on wantOn: Bool, title: String, m: FrameMapper) -> some View {
         let selected = remindersOn == wantOn
         return Button { Task { await setReminders(wantOn) } } label: {
-            TagArt(line1: title, line2: selected ? "·" : " ", k: m.scale, small: true, scale: 0.96, size1: 62, size2: 32)
+            TagArt(line1: title, line2: selected ? "·" : " ", k: m.scale, small: true, scale: 0.96,
+                   role1: .button, role2: .tagSub, maxPaperWidth: columnWidth(m))
                 .saturation(selected ? 1 : 0.3)
         }
         .buttonStyle(PressStyle())
@@ -443,7 +510,9 @@ struct GameMenuView: View {
 
     private func tagButton(_ title: String, at: CGPoint, rotation: Double, m: FrameMapper, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            TagArt(line1: title, line2: " ", k: m.scale, small: true, scale: 0.92, size1: 68, size2: 30)
+            TagArt(line1: title, line2: " ", k: m.scale, small: true, scale: 0.92, role1: .button,
+                   maxPaperWidth: TagArt.maxPaper(hole: m.point(at.x, at.y), tag: "tag_small", scale: m.scale * 0.92,
+                                                  screenWidth: m.size.width))
                 .rotationEffect(.degrees(rotation))
         }
         .buttonStyle(PressStyle())

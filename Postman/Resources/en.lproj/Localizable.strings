@@ -358,6 +358,12 @@
 "menu.map" = "Map";
 "menu.bag" = "Bag";
 "menu.settings" = "Settings";
+"menu.textSize" = "Text size";
+"menu.textSize.normal" = "Normal";
+"menu.textSize.large" = "Large";
+"menu.textSize.huge" = "Huge";
+"menu.textSize.sample" = "This is how a letter will read.";
+"menu.textSize.note" = "Changes text across the whole game. When a tag cannot hold the words, they go on a slip of paper.";
 "menu.language" = "Language";
 "menu.language.system" = "System";
 "menu.language.ru" = "Русский";

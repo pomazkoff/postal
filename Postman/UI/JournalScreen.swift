@@ -25,7 +25,7 @@ struct JournalScreen: View {
                 let entries = journal.entries
                 if entries.isEmpty {
                     Text(L10n.text("journal.empty"))
-                        .font(Ink.label(m.length(40))).foregroundStyle(Ink.chalk)
+                        .font(Ink.label(.body)).foregroundStyle(Ink.chalk)
                         .position(m.point(585, 1200))
                 } else {
                     cardPager(entries: entries, m: m)
@@ -106,18 +106,19 @@ struct JournalScreen: View {
     private func header(_ m: FrameMapper) -> some View {
         VStack(spacing: m.length(4)) {
             Text(L10n.text("journal.title"))
-                .font(Ink.title(m.length(50)))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.chalk)
-                .lineLimit(1).minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .lineLimit(2).minimumScaleFactor(TextFit.minScale)
             HStack(alignment: .firstTextBaseline, spacing: m.length(10)) {
                 Text("+" + Format.steps(journal.walked))
-                    .font(Ink.title(m.length(56)))
+                    .font(Ink.title(.cardTitle))
                     .foregroundStyle(Ink.stampRed)
                 Text(L10n.plural("journal.stepsSince", journal.walked))
-                    .font(Ink.label(m.length(32)))
+                    .font(Ink.label(.note))
                     .foregroundStyle(Ink.chalk.opacity(0.85))
             }
-            .lineLimit(1).minimumScaleFactor(0.5)
+            .lineLimit(1).minimumScaleFactor(TextFit.minScale)
         }
         .shadow(color: .black.opacity(0.6), radius: m.length(6))
         .frame(width: m.length(1040))
@@ -137,7 +138,7 @@ struct JournalScreen: View {
                 }
             }
             Text("\(min(indicatorIndex, count - 1) + 1) / \(count)")
-                .font(Ink.font("draft", size: m.length(30)))
+                .font(Ink.font("draft", .service))
                 .foregroundStyle(Ink.chalk.opacity(0.9))
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: indicatorIndex)
@@ -251,42 +252,65 @@ private struct JournalCard: View {
         PaperArt(name: "sheet", k: k, scale: scale) { size in
             VStack(alignment: .leading, spacing: m.length(16)) {
                 if showsPicture {
-                    picture(width: size.width, height: min(size.height * 0.55, size.width * 0.8))
+                    // Крупный текст забирает у картинки до трети высоты.
+                    let share = 0.55 - 0.18 * (TextScale.factor - 1) / 0.35
+                    picture(width: size.width, height: min(size.height * share, size.width * 0.8))
                 }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(caption)
-                        .font(Ink.label(m.length(32)))
-                        .foregroundStyle(Ink.brown.opacity(0.8))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: m.length(8))
-                    if !when.isEmpty {
-                        Text(when)
-                            .font(Ink.font("draft", size: m.length(26)))
-                            .foregroundStyle(Ink.stampRed.opacity(0.8))
-                            .lineLimit(1).minimumScaleFactor(0.6)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        captionText
+                        Spacer(minLength: m.length(8))
+                        whenText
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        captionText
+                        whenText
                     }
                 }
                 Rectangle().fill(Ink.brown.opacity(0.25)).frame(height: max(1, m.length(3)))
+                ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: m.length(16)) {
                 Text(entry.text)
-                    .font(Ink.label(m.length(40)))
+                    .font(Ink.label(.body))
                     .foregroundStyle(Ink.pencil)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(TextFit.minScale)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let stamp {
                     Text(stamp.uppercased())
-                        .font(Ink.font("draft", size: m.length(26)))
+                        .font(Ink.font("draft", .service))
                         .foregroundStyle(Ink.stampRed.opacity(0.85))
                         .padding(.horizontal, m.length(12))
                         .padding(.vertical, m.length(4))
                         .overlay(RoundedRectangle(cornerRadius: m.length(6))
                             .stroke(Ink.stampRed.opacity(0.75), lineWidth: max(1, m.length(3))))
                         .rotationEffect(.degrees(-4))
+                        .padding(.leading, 4)
+                }
+                }
                 }
                 Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+    }
+
+    private var captionText: some View {
+        Text(caption)
+            .font(Ink.label(.note))
+            .foregroundStyle(Ink.brown.opacity(0.8))
+            .lineLimit(2).minimumScaleFactor(TextFit.minScale)
+    }
+
+    @ViewBuilder
+    private var whenText: some View {
+        if !when.isEmpty {
+            Text(when)
+                .font(Ink.font("draft", .service))
+                .foregroundStyle(Ink.stampRed.opacity(0.8))
+                .lineLimit(1).minimumScaleFactor(TextFit.minScale)
+        }
     }
 
     @ViewBuilder
@@ -325,7 +349,7 @@ private struct JournalCard: View {
             }
             if let resident, fig != nil {
                 Text(resident.name)
-                    .font(Ink.title(m.length(34)))
+                    .font(Ink.title(.note))
                     .foregroundStyle(Ink.brown)
                     .padding(.horizontal, m.length(14)).padding(.vertical, m.length(4))
                     .background(RoundedRectangle(cornerRadius: m.length(6)).fill(Ink.chalk))

@@ -119,10 +119,10 @@ struct OnboardingView: View {
 
     private var header: some View {
         Text(L10n.text("app.title"))
-            .font(Ink.title(28))
+            .font(Ink.title(.display))
             .multilineTextAlignment(.center)
             .lineLimit(2)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(TextFit.minScale)
             .foregroundStyle(Theme.paper)
             .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
             .frame(maxWidth: .infinity)
@@ -214,11 +214,11 @@ struct OnboardingView: View {
 
             if pageIndex < cards.count - 1 {
                 Text(L10n.text("onboarding.swipe"))
-                    .font(Ink.label(13))
+                    .font(Ink.label(.note))
                     .foregroundStyle(Theme.paper.opacity(0.65))
             } else {
                 Text(L10n.text("onboarding.permissionsLater"))
-                    .font(.footnote)
+                    .font(Ink.label(.note))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.paper.opacity(0.7))
             }
@@ -334,11 +334,11 @@ private struct OnboardCardView: View {
         VStack(alignment: .leading, spacing: 14) {
             picture
             Text(card.title)
-                .font(Ink.title(26))
+                .font(Ink.title(.cardTitle))
                 .foregroundStyle(Ink.brown)
                 .fixedSize(horizontal: false, vertical: true)
             Text(card.body)
-                .font(Ink.label(16))
+                .font(Ink.label(.body))
                 .foregroundStyle(Ink.pencil)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(3)
@@ -427,7 +427,7 @@ private struct OnboardCardView: View {
             labelRow(icon: "bell.fill", text: L10n.text("onboarding.perm.notes"))
             labelRow(icon: "cloud.sun.fill", text: L10n.text("onboarding.perm.location"))
         }
-        .font(Ink.label(13))
+        .font(Ink.label(.note))
         .foregroundStyle(Ink.brown.opacity(0.85))
         .padding(.top, 2)
     }
@@ -435,7 +435,7 @@ private struct OnboardCardView: View {
     private func labelRow(icon: String, text: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: TypeRole.note.pt, weight: .semibold))
                 .foregroundStyle(Theme.brick)
                 .frame(width: 18)
             Text(text)
@@ -447,7 +447,7 @@ private struct OnboardCardView: View {
             HStack(spacing: 10) {
                 if isRequesting { ProgressView().tint(Theme.paper) }
                 Text(isFake ? L10n.text("onboarding.start") : L10n.text("onboarding.start.permissions"))
-                    .font(Ink.title(18))
+                    .font(Ink.title(.button))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)

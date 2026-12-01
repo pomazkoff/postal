@@ -138,7 +138,9 @@ if visible(True, 50, 99999, 1, 0):
 if visible(True, 50, 200, 1, 1):
     fail("a done chapter 2 event is not a main-line paragraph; that timeline is not in the repo")
 
-if "e.width - top.x" not in hud:
+# Подпись истории теперь рисует TagArt(flipX:): он зеркалит точки строк вместе с бумагой.
+uiart_src = (ROOT / "Postman/UI/UIArt.swift").read_text(encoding="utf-8")
+if "e.width - top.x" not in hud and not ("flipX: true" in hud and "e.width - a1.x" in uiart_src):
     fail("flipping the history tag must move the label onto the mirrored paper")
 if "scaleEffect(x: flipX ? -1 : 1" not in (ROOT / "Postman/UI/UIArt.swift").read_text(encoding="utf-8"):
     fail("the tag image is what flips; the letters stay upright")

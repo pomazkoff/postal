@@ -16,6 +16,8 @@ struct HUDView: View {
     @State private var letterID: String?
     @State private var confirmReset = false
     @State private var showDeveloper = false
+    /// «Размер текста» из меню: нижние кнопки и висящий слой пересобираются сразу.
+    @ObservedObject private var textScale = TextScale.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Panel: Equatable {
@@ -63,6 +65,7 @@ struct HUDView: View {
                 ZStack {
                     // Нижние кнопки (часть «мира»: при раскрытых часах приглушаются вместе со сценой).
                     bottomButtons(m, safeBottom: max(geo.safeAreaInsets.bottom, ScreenInsets.bottom))
+                        .id(textScale.size)
 
                     // Приглушение мира при раскрытых часах (яркость ×0.52 по ui-v3-notes); тап — свернуть.
                     if watchExpanded {
@@ -75,6 +78,7 @@ struct HUDView: View {
 
                     // «Висящий» слой: бирка расстояния (левый верх) и телеграмма (правый столб).
                     hangingLayer(m)
+                        .id(textScale.size)
                         .saturation(watchExpanded ? 0.75 : 1)
                         .brightness(watchExpanded ? -(1 - HUDLayout.dim.hangingLayer) * 0.5 : 0)
                         .allowsHitTesting(false)
@@ -273,7 +277,7 @@ struct HUDView: View {
             Button { openBag() } label: {
                 ArtView(name: "hud_bag", k: m.scale) { e, f in
                     TagArt(line1: badge.line1, line2: badge.line2, k: f, small: true, scale: 0.8,
-                           size1: 64, size2: 40)
+                           role1: .tagMain, role2: .service, maxPaperWidth: 120)
                         .rotationEffect(.degrees(8))
                         .position(x: (e.body.maxX - 10) * f, y: (e.body.maxY - 30) * f)
                 }
@@ -325,18 +329,9 @@ struct HUDView: View {
             showMenu = true
             game.roadMenuOpen = true
         } label: {
-            ArtView(name: "tag_small", k: m.scale, scale: scale) { e, f in
-                let top = e.anchor("line1")
-                let bottom = e.anchor("line2")
-                Text(L10n.text("menu.open"))
-                    .font(Ink.title(62 * f))
-                    .foregroundStyle(Ink.brown)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: e.value("textWidth") * f)
-                    .position(x: top.x * f, y: (top.y + bottom.y) / 2 * f)
-            }
-            .contentShape(Rectangle())
+            TagArt(line1: L10n.text("menu.open"), line2: " ", k: m.scale, small: true, scale: scale,
+                   role1: .button, maxPaperWidth: 130)
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .position(m.point(Double(center.x), Double(center.y)))
@@ -358,20 +353,9 @@ struct HUDView: View {
         let center = RoadMenuButton.pair(bag: bag, map: map, buttonSize: button,
                                          canvasHeight: RoadMenuButton.canvasHeight, safeBottom: safeDesign).history
         return Button { showHistory = true } label: {
-            ArtView(name: "tag_small", k: m.scale, scale: scale, flipX: true) { e, f in
-                let top = e.anchor("line1")
-                let bottom = e.anchor("line2")
-                // Отражается только бумага. Буквы остаются прямыми и садятся в тот же якорь на зеркале.
-                let textX = e.width - top.x
-                Text(L10n.text("history.open"))
-                    .font(Ink.title(52 * f))
-                    .foregroundStyle(Ink.brown)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: e.value("textWidth") * f)
-                    .position(x: textX * f, y: (top.y + bottom.y) / 2 * f)
-            }
-            .contentShape(Rectangle())
+            TagArt(line1: L10n.text("history.open"), line2: " ", k: m.scale, small: true, scale: scale,
+                   role1: .button, maxPaperWidth: 130, flipX: true)
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
         .position(m.point(Double(center.x), Double(center.y)))
@@ -481,39 +465,63 @@ struct AccessNote: View {
         FrameScreen(dim: 0.45) { m in
             ZStack {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: onClose)
-                VStack(alignment: .leading, spacing: m.length(16)) {
+                VStack(alignment: .leading, spacing: 12) {
                     Text(L10n.text("access.denied.title"))
-                        .font(Ink.title(m.length(52)))
+                        .font(Ink.title(.cardTitle))
                         .foregroundStyle(Ink.brown)
                         .accessibilityAddTraits(.isHeader)
                     Text(L10n.text("access.denied.body"))
-                        .font(Ink.font("hand", size: m.length(36)))
+                        .font(Ink.font("hand", .reading))
                         .foregroundStyle(Ink.pencil)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(action: onSettings) {
                         Text(L10n.text("access.denied.settings"))
-                            .font(Ink.title(m.length(36)))
+                            .font(Ink.title(.button))
                             .foregroundStyle(Ink.chalk)
-                            .frame(maxWidth: .infinity, minHeight: m.length(100))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 8)
+                            .frame(maxWidth: .infinity, minHeight: max(TextFit.minTap, m.length(100)))
                             .background(RoundedRectangle(cornerRadius: m.length(12), style: .continuous).fill(Theme.teal))
                     }
                     .buttonStyle(PressStyle())
                     Button(action: onClose) {
                         Text(L10n.text("access.denied.close"))
-                            .font(Ink.title(m.length(36)))
+                            .font(Ink.title(.button))
                             .foregroundStyle(Ink.brown)
-                            .frame(maxWidth: .infinity, minHeight: m.length(88))
+                            .frame(maxWidth: .infinity, minHeight: TextFit.minTap)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }
                 .padding(m.length(28))
-                .frame(width: m.length(860))
+                .frame(width: NoteCard.width(m))
                 .background(
                     RoundedRectangle(cornerRadius: m.length(22), style: .continuous)
                         .fill(Theme.paper)
                         .overlay(RoundedRectangle(cornerRadius: m.length(22), style: .continuous).stroke(Theme.paperEdge, lineWidth: max(1, m.length(3))))
                 )
+                .noteScroll(m)
             }
+        }
+    }
+}
+
+/// Ширина и прокрутка бумажных плашек поверх мира (доступ, заметки мест, герой).
+enum NoteCard {
+    /// Не уже макета (860 px кадра), но шире на крупном тексте; на складном — не шире 520 pt.
+    static func width(_ m: FrameMapper) -> CGFloat {
+        let wish = max(m.length(860), 300 * min(TextScale.factor, 1.2))
+        return min(wish, m.size.width - 24, 520)
+    }
+}
+
+extension View {
+    /// Плашка по центру; если крупный текст выше экрана (SE, «Огромный»), она прокручивается.
+    func noteScroll(_ m: FrameMapper) -> some View {
+        ViewThatFits(in: .vertical) {
+            self
+            ScrollView(.vertical, showsIndicators: false) { self.padding(.vertical, 40) }
+                .frame(height: m.size.height)
         }
     }
 }

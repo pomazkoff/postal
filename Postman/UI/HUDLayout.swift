@@ -147,16 +147,22 @@ enum HUDFonts {
 
     /// key — имя файла без расширения (Oswald, YesevaOne, Kurale); weight — ось wght вариативного шрифта.
     static func font(_ key: String, size: CGFloat, weight: Double? = nil) -> Font {
-        registerAll()
-        guard let base = descriptors[key] else {
+        guard let ct = ctFont(key, size: size, weight: weight) else {
             return .system(size: size, weight: .bold, design: .serif)
         }
+        return Font(ct)
+    }
+
+    /// Тот же шрифт как CTFont — для замера строк (TextFit).
+    static func ctFont(_ key: String, size: CGFloat, weight: Double? = nil) -> CTFont? {
+        registerAll()
+        guard let base = descriptors[key] else { return nil }
         var descriptor = base
         if let weight {
             let wghtTag = 0x7767_6874 // 'wght'
             let attrs = [kCTFontVariationAttribute as String: [wghtTag: weight]] as CFDictionary
             descriptor = CTFontDescriptorCreateCopyWithAttributes(base, attrs)
         }
-        return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil))
+        return CTFontCreateWithFontDescriptor(descriptor, size, nil)
     }
 }

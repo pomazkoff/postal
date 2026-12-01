@@ -19,12 +19,13 @@ private struct SpeechPaper: View {
             VStack(alignment: .leading, spacing: m.length(22)) {
                 VStack(alignment: .leading, spacing: m.length(4)) {
                     Text(title)
-                        .font(Ink.title(m.length(56)))
+                        .font(Ink.title(.cardTitle))
                         .foregroundStyle(Ink.brown)
-                        .lineLimit(2).minimumScaleFactor(0.6)
+                        .lineLimit(3).minimumScaleFactor(TextFit.minScale)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let subtitle {
                         Text(subtitle)
-                            .font(Ink.label(m.length(32)))
+                            .font(Ink.label(.note))
                             .foregroundStyle(Ink.brown.opacity(0.6))
                     }
                 }
@@ -32,7 +33,7 @@ private struct SpeechPaper: View {
                     VStack(alignment: .leading, spacing: m.length(20)) {
                         if let body_ {
                             Text(body_)
-                                .font(Ink.label(m.length(42)))
+                                .font(Ink.label(.readingPrint))
                                 .foregroundStyle(Ink.pencil)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -40,11 +41,11 @@ private struct SpeechPaper: View {
                             VStack(alignment: .leading, spacing: m.length(2)) {
                                 if !line.who.isEmpty {
                                     Text(line.who)
-                                        .font(Ink.title(m.length(30)))
+                                        .font(Ink.title(.note))
                                         .foregroundStyle(Ink.stampRed.opacity(0.85))
                                 }
                                 Text(line.who.isEmpty ? line.text : "— " + line.text)
-                                    .font(Ink.label(m.length(42)))
+                                    .font(Ink.label(.readingPrint))
                                     .italic(line.who.isEmpty)
                                     .foregroundStyle(Ink.pencil)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -92,13 +93,14 @@ private struct ResidentFigure: View {
     }
 
     private func plaque(_ name: String, y: Double) -> some View {
-        PlacedArt(name: "plaque", m: m, at: CGPoint(x: cx, y: y), scale: 0.62, rotation: -3) { e, f in
+        PlacedArt(name: "plaque", m: m, at: CGPoint(x: cx, y: y),
+                  scale: Plaque.scale(for: [name], role: .heading, base: 0.62, k: m.scale), rotation: -3) { e, f in
             let t = e.anchor("text")
             Text(name)
-                .font(Ink.title(64 * f))
+                .font(Ink.title(.heading))
                 .foregroundStyle(Ink.chalk)
                 .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 2 * f)
-                .lineLimit(1).minimumScaleFactor(0.5)
+                .lineLimit(1).minimumScaleFactor(TextFit.minScale)
                 .frame(width: e.body.width * 0.8 * f)
                 .position(x: t.x * f, y: t.y * f)
         }
@@ -158,7 +160,7 @@ struct StoryCardView: View {
                 .allowsHitTesting(false)
             if card.items.count > 1 {
                 Text(L10n.format("card.more", card.items.count - 1))
-                    .font(Ink.label(m.length(36)))
+                    .font(Ink.label(.note))
                     .foregroundStyle(Ink.chalk)
                     .position(m.point(800, 1900))
             }
@@ -182,7 +184,9 @@ struct StoryCardView: View {
                       scale: 1.5, rotation: got != nil ? -6 : 4)
                 .opacity(got != nil ? 1 : 0.55)
                 .allowsHitTesting(false)
-            TagArt(line1: item.to, line2: got != nil ? item.place : L10n.text("card.leftHere"), k: m.scale, scale: 0.9)
+            TagArt(line1: item.to, line2: got != nil ? item.place : L10n.text("card.leftHere"), k: m.scale, scale: 0.9,
+                   maxPaperWidth: TagArt.maxPaper(hole: m.point(card.resident == nil ? 420 : 660, 1990), tag: "tag",
+                                                  scale: m.scale * 0.9, screenWidth: m.size.width))
                 .pinned(size: CGSize(width: UIArt.entry("tag").width * m.scale * 0.9,
                                      height: UIArt.entry("tag").height * m.scale * 0.9),
                         anchor: CGPoint(x: UIArt.entry("tag").anchor("hole").x * m.scale * 0.9,
@@ -234,7 +238,10 @@ struct StoryCardView: View {
         let rot = index == 0 ? -5.0 : 4.0
         return ZStack {
             TagArt(line1: index == 0 ? "← \(option.label)" : "\(option.label) →",
-                   line2: option.id == defaultOptionID ? L10n.text("card.ifQuiet") : "", k: k, scale: 1.1)
+                   line2: option.id == defaultOptionID ? L10n.text("card.ifQuiet") : "", k: k, scale: 1.1,
+                   role1: .button, role2: .tagSub,
+                   maxPaperWidth: TagArt.maxPaper(hole: m.point(at.x, at.y), tag: "tag", scale: k * 1.1,
+                                                  screenWidth: m.size.width))
                 .contentShape(Rectangle())
                 .onTapGesture {
                     withAnimation(.easeInOut(duration: 0.25)) { chosen = option }
@@ -287,13 +294,13 @@ struct EndCardView: View {
                             }
                             if engine.story.chapter == 1 {
                                 Text(L10n.text("bag.chapter.kept"))
-                                    .font(Ink.label(m.length(34)))
+                                    .font(Ink.label(.note))
                                     .foregroundStyle(Ink.pencil)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.top, m.length(8))
                             }
                             Text(engine.story.nextChapter)
-                                .font(Ink.label(m.length(34)))
+                                .font(Ink.label(.note))
                                 .foregroundStyle(Ink.brown.opacity(0.6))
                                 .padding(.top, m.length(10))
                         }
@@ -304,17 +311,19 @@ struct EndCardView: View {
                         anchor: CGPoint(x: e.bodyCenter.x * k, y: e.bodyCenter.y * k),
                         at: m.point(585, 1120))
 
-                PlacedArt(name: "plaque", m: m, at: CGPoint(x: 585, y: 330), rotation: -2) { e, f in
+                PlacedArt(name: "plaque", m: m, at: CGPoint(x: 585, y: 330),
+                          scale: Plaque.scale(for: [engine.story.finaleTitle], role: .heading, base: 1, k: m.scale, share: 0.86),
+                          rotation: -2) { e, f in
                     let t = e.anchor("text")
                     VStack(spacing: 0) {
                         Text(engine.story.finaleTitle)
-                            .font(Ink.title(58 * f))
+                            .font(Ink.title(.heading))
                         Text(engine.story.finaleSubtitle)
-                            .font(Ink.label(40 * f))
+                            .font(Ink.label(.note))
                     }
                     .foregroundStyle(Ink.chalk)
                     .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 2 * f)
-                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .lineLimit(1).minimumScaleFactor(TextFit.minScale)
                     .frame(width: e.body.width * 0.86 * f)
                     .position(x: t.x * f, y: t.y * f)
                 }
@@ -331,7 +340,7 @@ struct EndCardView: View {
         return VStack(alignment: .leading, spacing: m.length(4)) {
             HStack(spacing: m.length(10)) {
                 Text(name)
-                    .font(Ink.title(m.length(40)))
+                    .font(Ink.title(.heading))
                     .foregroundStyle(Ink.brown)
                 if engine.story.trustSettlements.contains(sid) {
                     HStack(spacing: m.length(2)) {
@@ -342,13 +351,13 @@ struct EndCardView: View {
                         }
                     }
                     Text(trust == 0 ? L10n.text("card.trust.even") : (trust > 0 ? L10n.format("card.trust.plus", trust) : L10n.format("card.trust.signed", trust)))
-                        .font(Ink.label(m.length(28)))
+                        .font(Ink.label(.note))
                         .foregroundStyle(Ink.brown.opacity(0.6))
                 }
             }
             ForEach(Array(fates.enumerated()), id: \.offset) { _, fate in
                 Text(fate.text)
-                    .font(Ink.label(m.length(36)))
+                    .font(Ink.label(.body))
                     .foregroundStyle(Ink.pencil)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -379,19 +388,19 @@ struct JourneyCardView: View {
                 PaperArt(name: "sheet", k: m.scale, scale: 0.6) { size in
                     VStack(spacing: m.length(22)) {
                         Text(L10n.text("journey.continue"))
-                            .font(Ink.title(m.length(56)))
+                            .font(Ink.title(.cardTitle))
                             .foregroundStyle(Ink.brown)
                             .multilineTextAlignment(.center)
                             .lineLimit(3)
-                            .minimumScaleFactor(0.65)
+                            .minimumScaleFactor(TextFit.minScale)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         Text(L10n.text("journey.soon"))
-                            .font(Ink.label(m.length(40)))
+                            .font(Ink.label(.body))
                             .foregroundStyle(Ink.pencil)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .minimumScaleFactor(TextFit.minScale)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(width: size.width, height: size.height, alignment: .center)
