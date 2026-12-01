@@ -23,6 +23,7 @@ struct GameMenuView: View {
     @State private var people: [MenuPerson] = []
     @State private var auth: UNAuthorizationStatus = .notDetermined
     @State private var page: Page = .quest
+    @State private var confirmChapterRestart = false
 
     private enum Page: CaseIterable {
         case quest, people, about, settings
@@ -75,6 +76,15 @@ struct GameMenuView: View {
         .task { await refreshAuth() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await refreshAuth() } }
+        }
+        .alert(L10n.text("menu.chapterRestart.title"), isPresented: $confirmChapterRestart) {
+            Button(L10n.text("menu.chapterRestart.confirm"), role: .destructive) {
+                game.resetCurrentChapter()
+                onClose()
+            }
+            Button(L10n.text("menu.chapterRestart.cancel"), role: .cancel) {}
+        } message: {
+            Text(L10n.text("menu.chapterRestart.message"))
         }
     }
 
@@ -264,6 +274,7 @@ struct GameMenuView: View {
             language(m)
             reminders(m)
             sound(m)
+            chapterRestart(m)
         }
     }
 
@@ -296,6 +307,30 @@ struct GameMenuView: View {
                 .font(Ink.font("hand", size: m.length(30)))
                 .foregroundStyle(Ink.graphite)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func chapterRestart(_ m: FrameMapper) -> some View {
+        VStack(alignment: .leading, spacing: m.length(14)) {
+            Text(L10n.text("menu.chapterRestart"))
+                .font(Ink.label(m.length(34)))
+                .foregroundStyle(Ink.brown)
+                .accessibilityAddTraits(.isHeader)
+            Text(L10n.text("menu.chapterRestart.note"))
+                .font(Ink.font("hand", size: m.length(30)))
+                .foregroundStyle(Ink.graphite)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { confirmChapterRestart = true } label: {
+                Text(L10n.text("menu.chapterRestart"))
+                    .font(Ink.title(m.length(32)))
+                    .foregroundStyle(Ink.stampRed)
+                    .underline()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(L10n.text("menu.chapterRestart"))
         }
         .accessibilityElement(children: .contain)
     }

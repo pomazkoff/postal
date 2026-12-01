@@ -385,6 +385,13 @@
 "menu.sound.full" = "Loud";
 "menu.sound.note" = "Silence is part of the road. Steps are heard only while the postman is walking on screen.";
 
+"menu.chapterRestart" = "Return to the start of this chapter";
+"menu.chapterRestart.note" = "Choices and events of this chapter will be cleared. Earlier chapters and the steps in Health stay as they are.";
+"menu.chapterRestart.title" = "Return to the start of this chapter?";
+"menu.chapterRestart.message" = "Choices and events of this chapter will be cleared. The postman will stand at its beginning, and the forks will wait for you again. Earlier chapters and the steps in Health are left as they are.";
+"menu.chapterRestart.confirm" = "Return";
+"menu.chapterRestart.cancel" = "Cancel";
+
 "journey.continue" = "The postman's journey will continue";
 "journey.soon" = "Chapter 4 is coming soon";
 
