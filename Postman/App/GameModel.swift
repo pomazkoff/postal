@@ -301,7 +301,8 @@ final class GameModel: ObservableObject {
             return max(0, min(chapter.lengthSteps, total - base))
         }
         let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
+        // Не режем total потолком мира: якорь уже может быть ≥ 150k.
+        return max(0, min(chapter.lengthSteps, max(0, total) - anchor))
     }
 
     /// Форс двигает ленту даже если индекс бирки ещё не догнал главу.

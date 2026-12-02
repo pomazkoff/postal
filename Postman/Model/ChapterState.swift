@@ -119,9 +119,12 @@ enum ChapterAnchor {
         stored ?? startStep
     }
 
+    /// Локальный прогресс = total − якорь; сверху режет только длина главы.
+    /// Не сравниваем с game.totalSteps: якорь первого открытия и «вернуться к началу»
+    /// — сырой total, он уже может быть ≥ потолка мира. Иначе шаг не считается.
     static func localSteps(total: Int, anchor: Int, length: Int, worldTotal: Int) -> Int {
-        let capped = min(max(0, total), worldTotal)
-        return max(0, min(length, capped - anchor))
+        _ = worldTotal
+        return max(0, min(length, max(0, total) - anchor))
     }
 
     /// Предыдущая глава уже была окончена в прошлом сеансе (ждали следующую), а не только что дошли.
