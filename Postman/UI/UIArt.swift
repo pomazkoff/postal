@@ -220,6 +220,16 @@ struct FrameScreen<Content: View>: View {
     }
 }
 
+/// Нижняя кромка стрелки: на полном кадре остаётся preferred, на коротком экране
+/// и над домашним индикатором поднимается в видимую полосу (как в меню).
+extension FrameEdges {
+    static func arrowBottom(_ m: FrameMapper, preferred: CGFloat = 2460) -> CGFloat {
+        let band = visibleY(viewHeight: m.size.height, originY: m.origin.y, scale: m.scale)
+        let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
+        return arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign, preferred: preferred)
+    }
+}
+
 /// Деревянная стрелка-указатель с надписью («В путь», «Дальше») — кнопка.
 struct ArrowButton: View {
     let title: String
@@ -232,8 +242,10 @@ struct ArrowButton: View {
     var body: some View {
         let e = UIArt.entry("arrow")
         let b = e.body
-        // Правый нижний угол предмета (без тени) — в (right, bottom) кадра.
-        let center = CGPoint(x: CGFloat(right) - b.width / 2, y: CGFloat(bottom) - b.height / 2)
+        // Правый нижний угол предмета (без тени) — в (right, bottom) кадра,
+        // но не ниже видимого края и домашнего индикатора.
+        let lifted = FrameEdges.arrowBottom(m, preferred: CGFloat(bottom))
+        let center = CGPoint(x: CGFloat(right) - b.width / 2, y: lifted - b.height / 2)
         Button(action: action) {
             ArtView(name: "arrow", k: m.scale, flipX: flip) { e, f in
                 let t = e.anchor("text")

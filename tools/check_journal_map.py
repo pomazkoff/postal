@@ -56,6 +56,26 @@ for key in ("map.valleyOnly", "map.notDrawn", "map.sheetEnd", "map.elsewhere",
     if f'"{key}"' not in ru or f'"{key}"' not in en:
         fail(f"missing {key}")
 
+# «В путь» под листом: на полном кадре 2460, на коротком экране и над
+# домашним индикатором — та же формула, что у меню (FrameEdges.arrowBottom).
+if "FrameEdges.arrowBottom" not in journal or "preferred: 2460" not in journal:
+    fail("journal «В путь» must rise on a short phone and above the home indicator")
+uiart = (ROOT / "Postman/UI/UIArt.swift").read_text(encoding="utf-8")
+if "FrameEdges.arrowBottom" not in uiart.split("struct ArrowButton", 1)[1].split("struct PaperArt", 1)[0]:
+    fail("the wooden arrow itself must rise into the visible frame")
+
+
+def arrow_bottom(visible_bottom, safe_design, preferred):
+    return min(preferred, visible_bottom - max(0, safe_design) - 16)
+
+
+if arrow_bottom(2532, 0, 2460) != 2460:
+    fail("a full frame without a home indicator keeps journal go at 2460")
+if arrow_bottom(2532, 102, 2460) >= 2460:
+    fail("the home indicator must lift journal go")
+if arrow_bottom(2306, 0, 2460) > 2306 - 16:
+    fail("a short phone must keep journal go inside the visible frame")
+
 if FAILS:
     print(f"{len(FAILS)} journal/map check(s) failed:")
     for item in FAILS:

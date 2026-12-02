@@ -18,6 +18,10 @@ struct JournalScreen: View {
 
     var body: some View {
         FrameScreen(dim: 0.6) { m in
+            // На кадре 1170×2532 низ стрелки остаётся 2460. Короткий экран и
+            // домашний индикатор поднимают «В путь» в видимую полосу (как меню).
+            let goBottom = Double(FrameEdges.arrowBottom(m, preferred: 2460))
+            let pagerY = min(2245, goBottom - Double(UIArt.entry("arrow").body.height) - 20)
             ZStack {
                 Color.clear.contentShape(Rectangle()).onTapGesture { onClose() }
                     .onAppear { SoundPlayback.shared.effect("ui_paper_open") }
@@ -31,9 +35,9 @@ struct JournalScreen: View {
                     cardPager(entries: entries, m: m)
                         .frame(width: m.length(1170), height: m.length(1780))
                         .position(m.point(585, 1300))
-                    pager(count: entries.count, m: m).position(m.point(585, 2245))
+                    pager(count: entries.count, m: m).position(m.point(585, pagerY))
                 }
-                ArrowButton(title: L10n.text("journal.go"), m: m, bottom: 2460, action: onClose)
+                ArrowButton(title: L10n.text("journal.go"), m: m, bottom: goBottom, action: onClose)
             }
         }
         .transition(.opacity)
