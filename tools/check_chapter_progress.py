@@ -60,14 +60,12 @@ def resolve(total, forced=None, chapters=None, opened='migrated'):
     if opened == 'migrated':
         opened = {c['id']: c['startStep'] for c in chapters}
     opened = opened or {}
-    world_total = WORLD['game']['totalSteps']
     idx = 0
     for i, c in enumerate(chapters):
         if c['id'] not in opened:
             return i
         anchor = opened[c['id']]
-        capped = min(max(0, total), world_total)
-        local = max(0, min(c['lengthSteps'], capped - anchor))
+        local = max(0, min(c['lengthSteps'], max(0, total) - anchor))
         if local >= c['lengthSteps'] and i + 1 < len(chapters):
             idx = i + 1
             continue
@@ -214,7 +212,34 @@ class ChapterProgressTests(unittest.TestCase):
         for src in (CORE, MODEL):
             self.assertEqual(extracted_steps(src, 120000, 3, anchor=120000), 0)
             self.assertEqual(extracted_steps(src, 120500, 3, anchor=120000), 500)
-            self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 30000)
+            self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 45000)
+
+    def test_steps_count_after_open_even_when_total_past_world_cap(self):
+        """1.2.1 (35): якорь = сырой total, а local считали как min(total, 150k) − якорь.
+
+        После ожидания 4-й главы Health часто уже у потолка мира или за ним.
+        Тогда новый шаг не меняет min(total, 150k), прогресс главы всегда 0.
+        """
+        world_total = WORLD['game']['totalSteps']
+        ch4_len = WORLD['chapters'][3]['lengthSteps']
+        opened = {1: 0, 2: 20000, 3: 45000}
+        # У потолка, за потолком и в зоне, где до 150k не хватает длины главы.
+        for anchor in (world_total, world_total + 50000, 140000):
+            opened[4] = anchor
+            self.assertEqual(resolve(anchor, opened=opened), 3)
+            self.assertEqual(resolve(anchor + 500, opened=opened), 3)
+            for src in (CORE, MODEL):
+                self.assertEqual(extracted_steps(src, anchor, 3, anchor=anchor), 0)
+                self.assertEqual(extracted_steps(src, anchor + 500, 3, anchor=anchor), 500)
+                self.assertEqual(extracted_steps(src, anchor + ch4_len, 3, anchor=anchor), ch4_len)
+            self.assertEqual(resolve(anchor + ch4_len, opened=opened), 3)
+        # До фикса при якоре 140000 и total 160000 local был min(150000, 160000) − 140000 = 10000.
+        opened[4] = 140000
+        self.assertEqual(resolve(160000, opened=opened), 3)
+        for src in (CORE, MODEL):
+            self.assertEqual(extracted_steps(src, 160000, 3, anchor=140000), 20000)
+            fn = body(src, 'func chapterSteps(total: Int) -> Int')
+            self.assertNotIn('min(total, world.game.totalSteps)', fn)
 
     def test_migrated_saves_keep_honest_progress(self):
         opened = {1: 0, 2: 20000, 3: 45000, 4: 75000}
