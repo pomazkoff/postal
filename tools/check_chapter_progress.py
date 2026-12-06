@@ -214,7 +214,8 @@ class ChapterProgressTests(unittest.TestCase):
         for src in (CORE, MODEL):
             self.assertEqual(extracted_steps(src, 120000, 3, anchor=120000), 0)
             self.assertEqual(extracted_steps(src, 120500, 3, anchor=120000), 500)
-            self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 30000)
+            # Мир теперь до 165000 (гл.5): потолок главы 4 = её длина 45000.
+            self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 45000)
 
     def test_migrated_saves_keep_honest_progress(self):
         opened = {1: 0, 2: 20000, 3: 45000, 4: 75000}
