@@ -190,8 +190,10 @@ final class AppCore {
 
     /// Догнать сюжет до текущих шагов (идемпотентно). Следующая глава — когда текущая окончена, не по startStep.
     func syncEngine(total: Int) {
-        guard steps.hasLoaded, progress.onboardingDone else { return }
+        guard steps.hasLoaded else { return }
+        // Якорь — сразу, как только шаги загружены, ещё до проверки онбординга: тот же total, без потерь.
         engine.settlePendingAnchor(total: total)
+        guard progress.onboardingDone else { return }
         engine.promptsOnScreen = UIApplication.shared.applicationState == .active
         let idx = Self.resolveChapterIndex(world: world, progress: progress, totalSteps: total)
         if progress.forceChapterIndex == nil, idx > chapterIndex {

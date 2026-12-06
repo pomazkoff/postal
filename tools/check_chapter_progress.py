@@ -245,7 +245,9 @@ class ChapterProgressTests(unittest.TestCase):
         # Not loaded yet: no anchor 0 for ch.2+, it is settled after load.
         make = body(CORE, 'private static func makeEngine(')
         self.assertIn('let anchorPending = !existed && chapterIndex > 0 && total == nil', make)
-        self.assertIn('engine.settlePendingAnchor(total: total)', body(CORE, 'func syncEngine(total: Int)'))
+        sync = body(CORE, 'func syncEngine(total: Int)')
+        self.assertIn('engine.settlePendingAnchor(total: total)', sync)
+        self.assertLess(sync.index('settlePendingAnchor'), sync.index('onboardingDone'))
 
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')
