@@ -218,22 +218,34 @@ struct StoryCardView: View {
         } else {
             let options = event?.options ?? []
             ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
-                optionTag(option, index: i, m: m)
+                optionTag(option, index: i, count: options.count, m: m)
             }
         }
     }
 
     /// Вариант «в характере» почтальона (его выберет он сам, если игрок промолчит).
-    private var defaultOptionID: String? { event?.default ?? event?.options?.first?.id }
+    /// Ручной выбор (конверт на Краю) — без «если промолчишь»: почтальон за игрока его не делает.
+    private var defaultOptionID: String? {
+        guard event?.manual != true else { return nil }
+        return event?.default ?? event?.options?.first?.id
+    }
 
-    private func optionTag(_ option: StoryConfig.Option, index: Int, m: FrameMapper) -> some View {
+    /// Гвозди бирок: два варианта — слева выше и справа ниже; три — лесенкой слева, справа, слева.
+    static func optionNail(index: Int, count: Int) -> CGPoint {
+        if count <= 2 { return CGPoint(x: index == 0 ? 120 : 560, y: index == 0 ? 1760 : 1960) }
+        let ys: [CGFloat] = [1660, 1860, 2060, 2260]
+        return CGPoint(x: index % 2 == 0 ? 120 : 560, y: ys[min(index, ys.count - 1)])
+    }
+
+    private func optionTag(_ option: StoryConfig.Option, index: Int, count: Int, m: FrameMapper) -> some View {
         let e = UIArt.entry("tag")
         let hole = e.anchor("hole")
         let k = m.scale
-        let at = CGPoint(x: index == 0 ? 120 : 560, y: index == 0 ? 1760 : 1960)
-        let rot = index == 0 ? -5.0 : 4.0
+        let at = Self.optionNail(index: index, count: count)
+        let left = index % 2 == 0
+        let rot = left ? -5.0 : 4.0
         return ZStack {
-            TagArt(line1: index == 0 ? "← \(option.label)" : "\(option.label) →",
+            TagArt(line1: left ? "← \(option.label)" : "\(option.label) →",
                    line2: option.id == defaultOptionID ? L10n.text("card.ifQuiet") : "", k: k, scale: 1.1)
                 .contentShape(Rectangle())
                 .onTapGesture {

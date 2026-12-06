@@ -92,6 +92,20 @@ CLEAR = {"okraina": [(0, 0, 470, 1040), (0, 0, 70, 1500)],
          # kray: hanging sky remnant over the pole top (left column)
          "kray": [(0, 0, 130, 600)]}
 HAZE = {"dachi": 1320}
+# Края: три мешка у шлагбаума стёрты с места — на мешках сидит Агния (свой спрайт, свои три мешка),
+# иначе в кадре шесть мешков. Box in the cropped place PNG; the bottom 24 px fade into the sand.
+ERASE_PLACE = {"kray": (175, 845, 775, 1050)}
+
+def erase_place(k, rgba):
+    if k not in ERASE_PLACE:
+        return
+    x0, y0, x1, y1 = ERASE_PLACE[k]
+    fade = 24
+    rgba[y0:y1 - fade, x0:x1, 3] = 0
+    for i in range(fade):
+        y = y1 - fade + i
+        rgba[y, x0:x1, 3] = (rgba[y, x0:x1, 3].astype(np.float32) * (i / fade)).astype(np.uint8)
+
 
 def cut_places(strip, obj, meta):
     alpha_full = cv2.GaussianBlur(obj.astype(np.float32), (0, 0), 1.1)
@@ -114,6 +128,7 @@ def cut_places(strip, obj, meta):
         la, ra = int(xs.min()), int(xs.max()) + 1
         rgb = strip[top:GY + 40, x0 + la:x0 + ra]
         rgba = np.dstack([rgb, (a[top:, la:ra] * 255).astype(np.uint8)])
+        erase_place(k, rgba)
         size = save(rgba, f"places/place_{k}_main")
         # hero stands at the panel centre (x 585) on the road line; dx = left edge from the hero
         meta["places"][k] = {"pixelSize": size, "dx": la - 585, "height": size[1]}
