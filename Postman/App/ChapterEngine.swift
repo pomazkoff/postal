@@ -860,6 +860,8 @@ final class ChapterEngine: ObservableObject {
         let interaction: StoryCard
         if let event = choices.first(where: {
             !state.doneEvents.contains($0.id) && check($0.requires) && !($0.options ?? []).isEmpty
+                // Выбор жителя — не раньше его остановки (тап по Агнии/Семёну издалека не отдаёт выбор).
+                && (currentStep == 0 || $0.step <= currentStep)
         }) {
             // Лор идёт первым на той же бумаге, ниже — исходная ситуация и опции события.
             let text = [lore.text, event.text.map(resolve)].compactMap { $0 }.joined(separator: "\n\n")
