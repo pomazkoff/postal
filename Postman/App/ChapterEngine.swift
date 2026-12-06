@@ -87,6 +87,9 @@ final class ChapterEngine: ObservableObject {
 
     /// Игрок сейчас смотрит на мир: новые записи журнала сразу считаются увиденными.
     var liveViewing = false
+    /// Холодный движок прошлой главы (тап по жителю с карты): шага главы нет, выборы жителя отдаются все.
+    /// У текущей главы false — выбор жителя не раньше его остановки.
+    var residentVisit = false
 
     private struct Stop {
         enum Kind {
@@ -289,6 +292,8 @@ final class ChapterEngine: ObservableObject {
         case "delivered": return s == .delivered
         case "missed": return s != .delivered
         case "opened": return state.opened.contains(id)
+        // "done:s_history" — событие уже отработано (цепочка финала гл.5 идёт по порядку).
+        case "done": return state.doneEvents.contains(id)
         case "sealed": return s == .delivered && !state.opened.contains(id)
         case "sent": return s == .sent
         case "read": return s == .read
@@ -861,7 +866,7 @@ final class ChapterEngine: ObservableObject {
         if let event = choices.first(where: {
             !state.doneEvents.contains($0.id) && check($0.requires) && !($0.options ?? []).isEmpty
                 // Выбор жителя — не раньше его остановки (тап по Агнии/Семёну издалека не отдаёт выбор).
-                && (currentStep == 0 || $0.step <= currentStep)
+                && (residentVisit || $0.step <= currentStep)
         }) {
             // Лор идёт первым на той же бумаге, ниже — исходная ситуация и опции события.
             let text = [lore.text, event.text.map(resolve)].compactMap { $0 }.joined(separator: "\n\n")

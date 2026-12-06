@@ -509,6 +509,7 @@ final class GameModel: ObservableObject {
                     gameStartDate: { [weak self] in self?.progress.gameStartDate },
                     startStep: chapter.startStep)
                 visitEngine.liveViewing = true
+                visitEngine.residentVisit = true
             }
             guard let card = visitEngine.interactWithResident(residentID) else { return }
             self.residentVisitCancellable = visitEngine.objectWillChange

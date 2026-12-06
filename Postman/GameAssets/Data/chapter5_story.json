@@ -1270,6 +1270,7 @@
       "title": "Что положить на стол",
       "text": "Конверт уже на столе. Мест ещё два.",
       "manual": true,
+      "requires": "done:s_history",
       "options": [
         {
           "id": "nina",
@@ -1328,6 +1329,7 @@
       "title": "Что положить на стол",
       "text": "Одно место ещё свободно.",
       "manual": true,
+      "requires": "done:e_table1",
       "options": [
         {
           "id": "nina",
@@ -1386,6 +1388,7 @@
       "title": "Три дороги",
       "text": "Три дороги. Выбирай.",
       "manual": true,
+      "requires": "done:e_table2",
       "options": [
         {
           "id": "air",

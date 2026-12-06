@@ -125,14 +125,18 @@ class StoryDataTests(unittest.TestCase):
 
 
 class SwiftContractTests(unittest.TestCase):
-    def test_tap_selects_any_resident_choice_without_step_gate(self):
+    def test_tap_selects_resident_choice_only_up_to_current_step(self):
+        # 1.3 (40): the current chapter gives a resident's choice only once its step is reached
+        # (a future choice is not handed out); a cold engine of a past chapter (residentVisit) gives any.
         code = body(ENGINE, "func interactWithResident(")
         self.assertIn("$0.resident == residentID", code)
         self.assertIn("$0.type == .choice", code)
         self.assertIn("!state.doneEvents.contains($0.id) && check($0.requires)", code)
         self.assertNotIn("e_animal_", code)
-        self.assertNotIn(".step <=", code)
-        self.assertNotIn(".step >=", code)
+        self.assertIn("(residentVisit || $0.step <= currentStep)", code)
+        self.assertNotIn("currentStep == 0", code)
+        self.assertIn("var residentVisit = false", ENGINE)
+        self.assertIn("visitEngine.residentVisit = true", (ROOT / "Postman/App/GameModel.swift").read_text())
 
     def test_tap_has_no_story_effects_and_preserves_queue(self):
         code = body(ENGINE, "func interactWithResident(")

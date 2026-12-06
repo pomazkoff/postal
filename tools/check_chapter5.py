@@ -122,6 +122,10 @@ if _dk.get("type") != "scene" or "item" in _dk: fail("d_kolyuchka: scene without
 if 'case (5, "l3"): return [Drop(event: "d_kolyuchka", step: 23000)]' not in (ROOT / "Postman/App/BagPolicy.swift").read_text(): fail("l3 drop at d_kolyuchka missing")
 if "settleCarried(trigger: event.id)" not in eng.split("case .scene:", 1)[1].split("case .finale:", 1)[0]: fail("scene must settle carried mail")
 if not any(f.get("settlement") == "kray" and f.get("if") == "delivered:l1,!flag:nina_duty" for f in story.get("fates", [])): fail("kray fate: delivered:l1,!flag:nina_duty")
+for _eid, _req in (("e_table1", "done:s_history"), ("e_table2", "done:e_table1"), ("e_final", "done:e_table2")):
+    if events.get(_eid, {}).get("requires") != _req: fail(f"{_eid} must require {_req} (Agnia tap cannot open the table before the envelope)")
+if 'case "done": return state.doneEvents.contains(id)' not in eng: fail("engine has no done: condition")
+if "(residentVisit || $0.step <= currentStep)" not in eng: fail("interactWithResident step gate")
 titles = events.get("s_titles", {}).get("lines", [])
 if len(titles) != 42 or [l["text"] for l in titles[:3]] != ["Тимофей.", "Лида.", "Галя."]: fail("titles: 41 names + last line")
 if "\n\n" not in next(o for o in events["e_nina"]["options"] if o["id"] == "open")["result"]: fail("e_nina open must show the letter")
