@@ -45,6 +45,8 @@ struct MapAtlas {
     let mountains: MountainSheet?
     let swamps: MountainSheet?
     let stvor: MountainSheet?
+    /// Последний лист свитка (гл.5 «Край карты»), сверху Створа.
+    let krai: MountainSheet?
     /// Верхний левый угол листа Долины на общем холсте. Ноль, пока гор нет.
     let valleyOrigin: CGPoint
     /// Сдвиг вниз, чтобы самый верхний лист (Створ или Болота) начинался с нуля.
@@ -55,14 +57,19 @@ struct MapAtlas {
     let swampOverlap: CGFloat
     /// Нижние ~560 px листа Створа растворяются в Отстой болот.
     let stvorOverlap: CGFloat
+    /// Сдвиг листов Створа и ниже, когда сверху лежит Край карты (стык с Верхней).
+    let kraiLift: CGFloat
+    /// Нижние ~560 px листа Края растворяются в Верхнюю Створа.
+    let kraiOverlap: CGFloat
     let contentSize: CGSize
 
     static func make(valley: ParchmentMap, mountains: MountainSheet? = MountainSheet.load(),
                      swamps: MountainSheet? = MountainSheet.loadSwamps(),
-                     stvor: MountainSheet? = MountainSheet.loadStvor()) -> MapAtlas {
+                     stvor: MountainSheet? = MountainSheet.loadStvor(),
+                     krai: MountainSheet? = MountainSheet.loadKrai()) -> MapAtlas {
         guard let mountains else {
-            return MapAtlas(valley: valley, mountains: nil, swamps: nil, stvor: nil, valleyOrigin: .zero,
-                            lift: 0, stvorLift: 0, swampOverlap: 0, stvorOverlap: 0,
+            return MapAtlas(valley: valley, mountains: nil, swamps: nil, stvor: nil, krai: nil, valleyOrigin: .zero,
+                            lift: 0, stvorLift: 0, swampOverlap: 0, stvorOverlap: 0, kraiLift: 0, kraiOverlap: 0,
                             contentSize: CGSize(width: valley.size[0], height: valley.size[1]))
         }
         let origin = MapJoin.valleyOrigin
@@ -87,28 +94,45 @@ struct MapAtlas {
         } else {
             stvorSheet = nil
         }
-        let totalLift = lift + stvorLift
-        // Верх холста — y=0, верх самого высокого листа (Створ, иначе Болота).
+        var kraiSheet = krai
+        var kraiLift: CGFloat = 0
+        var kraiOverlap: CGFloat = 0
+        if let krai, let stvor = stvorSheet, let end = stvor.road.last {
+            kraiLift = KraiJoin.point.y - end.y
+            kraiOverlap = krai.size.height - (KraiJoin.point.y - end.y)
+            if kraiLift < 1 || kraiOverlap < 1 { kraiSheet = nil; kraiLift = 0; kraiOverlap = 0 }
+        } else {
+            kraiSheet = nil
+        }
+        let totalLift = lift + stvorLift + kraiLift
+        // Верх холста — y=0, верх самого высокого листа (Край, иначе Створ, иначе Болота).
         let height = origin.y + valley.size[1] + totalLift
         let width = max(valley.size[0], max(mountains.size.width,
-                                            max(swampSheet?.size.width ?? 0, stvorSheet?.size.width ?? 0)))
-        return MapAtlas(valley: valley, mountains: mountains, swamps: swampSheet, stvor: stvorSheet,
+                                            max(swampSheet?.size.width ?? 0,
+                                                max(stvorSheet?.size.width ?? 0, kraiSheet?.size.width ?? 0))))
+        return MapAtlas(valley: valley, mountains: mountains, swamps: swampSheet, stvor: stvorSheet, krai: kraiSheet,
                         valleyOrigin: origin, lift: totalLift, stvorLift: stvorLift,
                         swampOverlap: overlap, stvorOverlap: stvorOverlap,
+                        kraiLift: kraiLift, kraiOverlap: kraiOverlap,
                         contentSize: CGSize(width: width, height: height))
     }
 
     /// Глобальный шаг: `chapter.startStep + chapterSteps`.
     func point(globalStep: Int) -> CGPoint {
+        if let krai, globalStep >= krai.globalStart {
+            let local = min(krai.lengthSteps, globalStep - krai.globalStart)
+            let p = RoadGeometry(krai.road).point(at: krai.fraction(localStep: local))
+            return CGPoint(x: p.x, y: p.y)
+        }
         if let stvor, globalStep >= stvor.globalStart {
             let local = min(stvor.lengthSteps, globalStep - stvor.globalStart)
             let p = RoadGeometry(stvor.road).point(at: stvor.fraction(localStep: local))
-            return CGPoint(x: p.x, y: p.y)
+            return CGPoint(x: p.x, y: p.y + kraiLift)
         }
         if let swamps, globalStep >= swamps.globalStart {
             let local = min(swamps.lengthSteps, globalStep - swamps.globalStart)
             let p = RoadGeometry(swamps.road).point(at: swamps.fraction(localStep: local))
-            return CGPoint(x: p.x, y: p.y + stvorLift)
+            return CGPoint(x: p.x, y: p.y + stvorLift + kraiLift)
         }
         if let mountains, globalStep >= mountains.globalStart {
             let local = min(mountains.lengthSteps, globalStep - mountains.globalStart)
@@ -122,7 +146,7 @@ struct MapAtlas {
 
     /// Лист Долины и так на весь кадр. К герою едем только когда сверху есть продолжение.
     func centersHero(viewSize: CGSize, scale: CGFloat) -> Bool {
-        guard mountains != nil || swamps != nil || stvor != nil else { return false }
+        guard mountains != nil || swamps != nil || stvor != nil || krai != nil else { return false }
         return contentSize.height * scale > viewSize.height + 2
     }
 }
@@ -134,6 +158,24 @@ enum SwampJoin {
 enum StvorJoin {
     /// Стык с официальным Отстоем болот: (551.5, 128.8) на листе болот → эта точка на листе Створа.
     static let point = CGPoint(x: 551.5, y: 2100.8)
+}
+
+enum KraiJoin {
+    /// Стык с Верхней Створа: конец дороги stvor.json (574.2, 239.7) → эта точка на листе Края.
+    static let point = CGPoint(x: 574.2, y: 2211.7)
+}
+
+enum KraiPlaces {
+    static let steps: [String: Int] = [
+        "okraina": 0,
+        "dachi": 8000,
+        "veshki": 15000,
+        "kolyuchka": 22000,
+        "post": 36000,
+        "kray": 44000,
+    ]
+    static let lengthSteps = 45000
+    static let globalStart = 120000
 }
 
 enum StvorPlaces {
@@ -410,6 +452,46 @@ struct MountainSheet {
               hypot(first.x - StvorJoin.point.x, first.y - StvorJoin.point.y) < 1 else { return nil }
         for place in raw.settlements {
             guard let expected = StvorPlaces.steps[place.id], place.step == expected else { return nil }
+        }
+        return MountainSheet(size: CGSize(width: raw.size[0], height: raw.size[1]),
+                             lengthSteps: raw.lengthSteps,
+                             globalStart: raw.globalStart,
+                             road: road,
+                             roadLength: raw.roadLength,
+                             aheadPx: raw.aheadPx,
+                             softPx: raw.softPx,
+                             field: raw.field,
+                             fieldPath: fieldURL.path,
+                             puffs: raw.puffs,
+                             colorPath: colorURL.path,
+                             pencilPath: pencilURL.path,
+                             settlements: raw.settlements)
+    }
+
+    /// Лист «Край карты» (гл.5): тот же формат, что у Створа, стык — KraiJoin.
+    static func loadKrai(root: URL = WorldConfigLoader.assetsRoot) -> MountainSheet? {
+        let mapRoot = root.appendingPathComponent("UI/map")
+        let jsonURL = mapRoot.appendingPathComponent("krai.json")
+        let colorURL = mapRoot.appendingPathComponent("krai_color.jpg")
+        let pencilURL = mapRoot.appendingPathComponent("krai_pencil.jpg")
+        guard FileManager.default.fileExists(atPath: jsonURL.path),
+              FileManager.default.fileExists(atPath: colorURL.path),
+              FileManager.default.fileExists(atPath: pencilURL.path) else { return nil }
+        let data = ContentLocalizer.data(at: jsonURL, kind: .map)
+        guard let raw = try? JSONDecoder().decode(File.self, from: data) else { return nil }
+        let fieldURL = root.appendingPathComponent(raw.field.image)
+        guard FileManager.default.fileExists(atPath: fieldURL.path) else { return nil }
+        guard raw.lengthSteps == KraiPlaces.lengthSteps,
+              raw.globalStart == KraiPlaces.globalStart,
+              raw.join.count == 2,
+              abs(raw.join[0] - KraiJoin.point.x) < 0.6,
+              abs(raw.join[1] - KraiJoin.point.y) < 0.6,
+              raw.road.count >= 2 else { return nil }
+        let road = raw.road.map { CGPoint(x: $0[0], y: $0[1]) }
+        guard let first = road.first,
+              hypot(first.x - KraiJoin.point.x, first.y - KraiJoin.point.y) < 1 else { return nil }
+        for place in raw.settlements {
+            guard let expected = KraiPlaces.steps[place.id], place.step == expected else { return nil }
         }
         return MountainSheet(size: CGSize(width: raw.size[0], height: raw.size[1]),
                              lengthSteps: raw.lengthSteps,

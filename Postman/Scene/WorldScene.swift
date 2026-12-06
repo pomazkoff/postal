@@ -21,6 +21,8 @@ final class WorldScene: SKScene, UIGestureRecognizerDelegate {
     private var lazyNodes: [(node: LazySpriteNode, layer: SKNode)] = []
     /// Живые сценки болот. Мало, паузятся за кадром, текстуры не выгружаются.
     private var lifeNodes: [SKNode] = []
+    /// Кадры живности главы (ambient/anim.json): кадр, линия земли, fps. Читается один раз на папку.
+    fileprivate var lifeAnimCache: [String: [String: LifeAnim]] = [:]
     /// Тапы глав по ключу "<глава>.<id>" и пропсы основного плана по "<глава>|<image>|<step>" — для отклика на тап.
     fileprivate var marshTapSpecs: [String: MarshTap] = [:]
     fileprivate var reactTargets: [String: SKNode] = [:]
@@ -375,20 +377,7 @@ final class WorldScene: SKScene, UIGestureRecognizerDelegate {
         let dayT = sky.topColor, dayB = sky.bottomColor
         let duskT = sky.duskTopColor ?? dayT, duskB = sky.duskBottomColor ?? dayB
         let nightT = sky.nightTopColor ?? "#1D2534", nightB = sky.nightBottomColor ?? "#212832"
-        func lerpHex(_ a: String, _ b: String, _ t: Double) -> String {
-            func ch(_ s: String) -> (Double, Double, Double) {
-                var h = s.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-                if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
-                guard let n = UInt32(h, radix: 16) else { return (0, 0, 0) }
-                return (Double((n >> 16) & 0xFF), Double((n >> 8) & 0xFF), Double(n & 0xFF))
-            }
-            let ca = ch(a), cb = ch(b)
-            let k = max(0, min(1, t))
-            let r = Int((ca.0 + (cb.0 - ca.0) * k).rounded())
-            let g = Int((ca.1 + (cb.1 - ca.1) * k).rounded())
-            let b = Int((ca.2 + (cb.2 - ca.2) * k).rounded())
-            return String(format: "#%02X%02X%02X", r, g, b)
-        }
+        let lerpHex = Self.lerpHex
         if localStep < 20000 { return (dayT, dayB) }
         if localStep < 28000 {
             let t = (localStep - 20000) / 8000
@@ -402,6 +391,34 @@ final class WorldScene: SKScene, UIGestureRecognizerDelegate {
             return (lerpHex(duskT, nightT, t), lerpHex(duskB, nightB, t))
         }
         return (nightT, nightB)
+    }
+
+    static func lerpHex(_ a: String, _ b: String, _ t: Double) -> String {
+        func ch(_ s: String) -> (Double, Double, Double) {
+            var h = s.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+            if h.count == 3 { h = h.map { "\($0)\($0)" }.joined() }
+            guard let n = UInt32(h, radix: 16) else { return (0, 0, 0) }
+            return (Double((n >> 16) & 0xFF), Double((n >> 8) & 0xFF), Double(n & 0xFF))
+        }
+        let ca = ch(a), cb = ch(b)
+        let k = max(0, min(1, t))
+        let r = Int((ca.0 + (cb.0 - ca.0) * k).rounded())
+        let g = Int((ca.1 + (cb.1 - ca.1) * k).rounded())
+        let b = Int((ca.2 + (cb.2 - ca.2) * k).rounded())
+        return String(format: "#%02X%02X%02X", r, g, b)
+    }
+
+    /// Небо по точкам шагов главы (гл. 5). До первой и после последней точки — их цвета.
+    static func stopSkyColors(_ stops: [SkyStop], localStep: Double) -> (String, String) {
+        let sorted = stops.sorted { $0.step < $1.step }
+        guard let first = sorted.first, let last = sorted.last else { return ("#000000", "#000000") }
+        if localStep <= Double(first.step) { return (first.top, first.bottom) }
+        if localStep >= Double(last.step) { return (last.top, last.bottom) }
+        for (a, b) in zip(sorted, sorted.dropFirst()) where localStep < Double(b.step) {
+            let t = (localStep - Double(a.step)) / Double(max(1, b.step - a.step))
+            return (lerpHex(a.top, b.top, t), lerpHex(a.bottom, b.bottom, t))
+        }
+        return (last.top, last.bottom)
     }
 
 private var worldEndStep: Int { config.chapters.map(\.endStep).max() ?? 0 }
@@ -491,12 +508,22 @@ private var worldEndStep: Int { config.chapters.map(\.endStep).max() ?? 0 }
             let worldLeft = geo.x(forStep: Double(chapter.startStep + p.step)) + CGFloat(p.dx)
             let camAtStep = geo.cameraX(forStep: Double(chapter.startStep + p.step))
             let localLeft = worldLeft - camAtStep * CGFloat(1 - k)
-            if chapter.id == 3 || chapter.id == 4, p.image.hasPrefix("ambient/"),
+            // Гл. 5+: живность с листом кадров (ambient/<id>_sheet.png, 12 fps), стоит на земле кадра.
+            if chapter.id >= 5, p.image.hasPrefix("ambient/"),
+               let life = sheetLifeNode(prop: p, chapter: chapter, height: h) {
+                life.position = CGPoint(x: localLeft + w / 2, y: geo.roadY - CGFloat(p.sink ?? 0))
+                life.zPosition = CGFloat(p.z ?? 0)
+                target.addChild(life)
+                lifeNodes.append(life)
+                if p.layer == .main { reactTargets["\(chapter.id)|\(p.image)|\(p.step)"] = life }
+                continue
+            }
+            if chapter.id >= 3, p.image.hasPrefix("ambient/"),
                let life = marshLifeNode(prop: p, chapter: chapter, size: CGSize(width: w, height: h)) {
                 life.position = CGPoint(x: localLeft, y: geo.roadY - CGFloat(p.sink ?? 0))
                 life.zPosition = CGFloat(p.z ?? 0)
                 pinLifeBottom(life)
-                if chapter.id == 4 {
+                if chapter.id >= 4 {
                     animateStvorLife(life, image: p.image)
                 } else {
                     animateMarshLife(life, image: p.image, chapter: chapter,
@@ -1136,7 +1163,11 @@ private var worldEndStep: Int { config.chapters.map(\.endStep).max() ?? 0 }
         var top = chapter?.sky?.topColor ?? config.layers.sky.topColor
         var bottom = chapter?.sky?.bottomColor ?? config.layers.sky.bottomColor
         var quant = 0
-        if id == 4, let sky = chapter?.sky {
+        if let sky = chapter?.sky, let stops = sky.stops, !stops.isEmpty, let chapter {
+            let local = stepUnderCamera - Double(chapter.startStep)
+            (top, bottom) = Self.stopSkyColors(stops, localStep: local)
+            quant = Int(local / 400)
+        } else if id == 4, let sky = chapter?.sky {
             let local = stepUnderCamera - Double(chapter!.startStep)
             (top, bottom) = stvorSkyColors(sky: sky, localStep: local)
             quant = Int(local / 400)
@@ -1529,6 +1560,44 @@ extension WorldScene {
         node.size = size
         node.anchorPoint = .zero
         node.name = "life:\(prop.image):\(prop.step)"
+        return node
+    }
+
+    struct LifeAnim: Decodable {
+        let frames: Int
+        let fps: Double
+        let frameSize: [Double]
+        let groundY: Double
+        let fullSize: [Double]
+    }
+
+    private func lifeAnims(_ chapter: ChapterConfig) -> [String: LifeAnim] {
+        if let cached = lifeAnimCache[chapter.assetsFolder] { return cached }
+        let url = WorldConfigLoader.assetsRoot.appendingPathComponent("\(chapter.assetsFolder)/ambient/anim.json")
+        let table = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([String: LifeAnim].self, from: $0) } ?? [:]
+        lifeAnimCache[chapter.assetsFolder] = table
+        return table
+    }
+
+    /// Лист кадров в одну строку. Якорь — центр по x и линия земли кадра; масштаб как у спрайта пропа.
+    fileprivate func sheetLifeNode(prop: PropConfig, chapter: ChapterConfig, height: CGFloat) -> SKSpriteNode? {
+        let name = (prop.image as NSString).lastPathComponent
+        guard let anim = lifeAnims(chapter)[name], anim.frames > 0, anim.frameSize.count == 2, anim.fullSize.count == 2 else { return nil }
+        let path = "\(prop.image)_sheet".inChapter(chapter)
+        guard FileManager.default.fileExists(atPath: TextureStore.url(for: path).path) else { return nil }
+        let sheet = TextureStore.shared.texture(path)
+        let n = anim.frames
+        let frames = (0..<n).map { i in
+            SKTexture(rect: CGRect(x: CGFloat(i) / CGFloat(n), y: 0, width: 1 / CGFloat(n), height: 1), in: sheet)
+        }
+        let scale = height / CGFloat(max(1, anim.fullSize[1]))
+        let node = SKSpriteNode(texture: frames[0])
+        node.size = CGSize(width: CGFloat(anim.frameSize[0]) * scale, height: CGFloat(anim.frameSize[1]) * scale)
+        node.anchorPoint = CGPoint(x: 0.5, y: CGFloat((anim.frameSize[1] - anim.groundY) / max(1, anim.frameSize[1])))
+        node.name = "life:\(prop.image):\(prop.step)"
+        let start = Int.random(in: 0..<n)
+        let loop = Array(frames[start...] + frames[..<start])
+        node.run(.repeatForever(.animate(with: loop, timePerFrame: 1 / max(1, anim.fps))), withKey: "sheet")
         return node
     }
 

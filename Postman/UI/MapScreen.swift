@@ -68,6 +68,9 @@ struct MapScreen: View {
     @State private var mountainSlot = MapRenderSlot()
     @State private var swampSlot = MapRenderSlot()
     @State private var stvorSlot = MapRenderSlot()
+    @State private var kraiPicture: UIImage?
+    @State private var kraiPictureFor: Double = -1
+    @State private var kraiSlot = MapRenderSlot()
     @State private var zoom: CGFloat = 1
     @State private var pan: CGPoint = .zero
     @State private var pinchStart: (zoom: CGFloat, pan: CGPoint)?
@@ -99,6 +102,11 @@ struct MapScreen: View {
         return sheet.revealThreshold(worldStep: game.chapter.startStep + step)
     }
 
+    private var kraiRevealKey: Double {
+        guard let map, let sheet = MapAtlas.make(valley: map).krai else { return -1 }
+        return sheet.revealThreshold(worldStep: game.chapter.startStep + step)
+    }
+
     var body: some View {
         FrameScreen(dim: 0.9) { m in
             GeometryReader { geo in
@@ -107,16 +115,17 @@ struct MapScreen: View {
                         let atlas = MapAtlas.make(valley: map)
                         let road = RoadGeometry(map.points)
                         let global = game.chapter.startStep + step
-                        let heroOnStvor = atlas.stvor != nil && global >= StvorPlaces.globalStart
-                        let heroOnSwamp = !heroOnStvor && atlas.swamps != nil && global >= SwampPlaces.globalStart
-                        let heroOnMountain = !heroOnStvor && !heroOnSwamp && atlas.mountains != nil && global >= MountainPlaces.globalStart
+                        let heroOnKrai = atlas.krai != nil && global >= KraiPlaces.globalStart
+                        let heroOnStvor = !heroOnKrai && atlas.stvor != nil && global >= StvorPlaces.globalStart
+                        let heroOnSwamp = !heroOnKrai && !heroOnStvor && atlas.swamps != nil && global >= SwampPlaces.globalStart
+                        let heroOnMountain = !heroOnKrai && !heroOnStvor && !heroOnSwamp && atlas.mountains != nil && global >= MountainPlaces.globalStart
                         ZStack(alignment: .topLeading) {
                             // Долина снизу. Горы непрозрачным кадром сверху: в перекрытии нет смешения, иначе шов двоится.
                             // Болота ещё выше: низ листа растворяется в вершинах, сами горы не прячутся.
                             // Створ сверху болот: низ листа растворяется в Отстое. Неоткрытый лист — карандаш (t490).
                             // Рамка — весь холст, не экран: иначе верх оказывается за пределами
                             // зоны жеста и до него не доскроллить.
-                            mapLayer(map, road: road, m: m, drawHero: !heroOnMountain && !heroOnSwamp && !heroOnStvor)
+                            mapLayer(map, road: road, m: m, drawHero: !heroOnMountain && !heroOnSwamp && !heroOnStvor && !heroOnKrai)
                                 .offset(x: m.length(atlas.valleyOrigin.x), y: m.length(atlas.valleyOrigin.y + atlas.lift))
                             if let mountains = atlas.mountains {
                                 mountainLayer(mountains, global: global, m: m, drawHero: heroOnMountain,
@@ -128,12 +137,19 @@ struct MapScreen: View {
                                 mountainLayer(swamps, global: global, m: m, drawHero: heroOnSwamp,
                                               picture: swampPicture, postman: map.postman,
                                               fadeBottom: swampPicture == nil ? MarshSeam.fadeDesignPx : 0)
-                                    .offset(y: m.length(atlas.stvorLift))
+                                    .offset(y: m.length(atlas.stvorLift + atlas.kraiLift))
                             }
                             if let stvor = atlas.stvor {
                                 mountainLayer(stvor, global: global, m: m, drawHero: heroOnStvor,
                                               picture: stvorPicture, postman: map.postman,
                                               fadeBottom: atlas.stvorOverlap > 1 ? atlas.stvorOverlap : MarshSeam.fadeDesignPx)
+                                    .offset(y: m.length(atlas.kraiLift))
+                            }
+                            // Край карты — последний лист: низ растворяется в Верхней Створа.
+                            if let krai = atlas.krai {
+                                mountainLayer(krai, global: global, m: m, drawHero: heroOnKrai,
+                                              picture: kraiPicture, postman: map.postman,
+                                              fadeBottom: atlas.kraiOverlap > 1 ? atlas.kraiOverlap : MarshSeam.fadeDesignPx)
                             }
                         }
                         .frame(width: atlas.contentSize.width * m.scale,
@@ -166,7 +182,7 @@ struct MapScreen: View {
                             guard on, didCenter, geo.size.height > 1 else { return }
                             focusSwamps(atlas: atlas, global: global, m: m, size: geo.size)
                         }
-                        chrome(map, m: m, mountains: atlas.mountains != nil, swamps: atlas.swamps != nil, stvor: atlas.stvor != nil)
+                        chrome(map, m: m, mountains: atlas.mountains != nil, swamps: atlas.swamps != nil, stvor: atlas.stvor != nil, krai: atlas.krai != nil)
                     } else {
                         Text(L10n.text("map.missing")).foregroundStyle(Ink.chalk)
                     }
@@ -194,6 +210,7 @@ struct MapScreen: View {
         .task(id: MapRevealQuantizer.key(mountainRevealKey)) { await refreshMountain() }
         .task(id: MapRevealQuantizer.key(swampRevealKey)) { await refreshSwamp() }
         .task(id: MapRevealQuantizer.key(stvorRevealKey)) { await refreshStvor() }
+        .task(id: MapRevealQuantizer.key(kraiRevealKey)) { await refreshKrai() }
         .onAppear { SoundPlayback.shared.effect("ui_paper_open") }
     }
 
@@ -531,10 +548,11 @@ struct MapScreen: View {
     }
 
     @ViewBuilder
-    private func chrome(_ map: ParchmentMap, m: FrameMapper, mountains: Bool, swamps: Bool, stvor: Bool) -> some View {
+    private func chrome(_ map: ParchmentMap, m: FrameMapper, mountains: Bool, swamps: Bool, stvor: Bool, krai: Bool) -> some View {
         let k = m.scale
         PlacedArt(name: "plaque", m: m, at: CGPoint(x: 300, y: 250), scale: 520 / 660) { e, f in
-            Text(stvor && game.chapter.id >= 4 ? L10n.text("map.stvor")
+            Text(krai && game.chapter.id >= 5 ? L10n.text("map.krai")
+                 : stvor && game.chapter.id >= 4 ? L10n.text("map.stvor")
                  : swamps && game.chapter.id >= 3 ? L10n.text("map.swamps")
                  : mountains && !valleySheet ? L10n.text("map.mountains") : L10n.text("map.region"))
                 .font(Ink.title(84 * f))
@@ -676,7 +694,7 @@ struct MapScreen: View {
         let atlas = MapAtlas.make(valley: map)
         let mountainURL = atlas.mountains.map { URL(fileURLWithPath: $0.colorPath) }
         let mountainRoad = atlas.mountains?.road ?? []
-        let lift = atlas.lift - atlas.stvorLift
+        let lift = atlas.lift - atlas.stvorLift - atlas.kraiLift
         await refresh(key: key, shown: swampPictureFor, slot: swampSlot) {
             guard !Task.isCancelled else { return nil }
             let revealed = ParchmentReveal.render(color: color, pencil: pencil, field: field,
@@ -713,6 +731,28 @@ struct MapScreen: View {
         } store: { image, key in
             stvorPicture = image
             stvorPictureFor = key
+        }
+    }
+
+    @MainActor
+    private func refreshKrai() async {
+        guard let map, let sheet = MapAtlas.make(valley: map).krai else { return }
+        let key = MapRevealQuantizer.key(kraiRevealKey)
+        guard key >= 0 else { return }
+        let color = URL(fileURLWithPath: sheet.colorPath)
+        let pencil = URL(fileURLWithPath: sheet.pencilPath)
+        let field = URL(fileURLWithPath: sheet.fieldPath)
+        let scale = sheet.field.decodeScale
+        let bias = sheet.field.decodeBias
+        let soft = sheet.softFraction
+        await refresh(key: key, shown: kraiPictureFor, slot: kraiSlot) {
+            guard !Task.isCancelled else { return nil }
+            return ParchmentReveal.render(color: color, pencil: pencil, field: field,
+                                          decodeScale: scale, decodeBias: bias,
+                                          softFraction: soft, threshold: key)
+        } store: { image, key in
+            kraiPicture = image
+            kraiPictureFor = key
         }
     }
 

@@ -254,7 +254,7 @@ def build_story():
                    {"telegram": "Край", "event": "finale"}],
         "residents": [
             {"id": "semyon_post", "name": "Семён", "aliases": ["semyon_post", "семён", "дежурный"], "step": 36200, "dx": 300, "height": 430, "sink": 0},
-            {"id": "agnia_kray", "name": "Агния", "aliases": ["agnia_kray", "агния", "а.л."], "step": 44000, "dx": -60, "height": 360, "sink": 0},
+            {"id": "agnia_kray", "name": "Агния", "aliases": ["agnia_kray", "агния", "а.л."], "step": 44000, "dx": 0, "height": 360, "sink": 0},
         ],
         "fates": [
             {"settlement": "kolyuchka", "if": "delivered:l3", "text": "Письмо Кузьмы оставлено на Колючке, «для Веры»."},

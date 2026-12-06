@@ -72,6 +72,14 @@ struct SkyConfig: Decodable {
     let duskBottomColor: String?
     let nightTopColor: String?
     let nightBottomColor: String?
+    /// Небо по шагам главы (гл. 5): цвета между соседними точками смешиваются линейно.
+    let stops: [SkyStop]?
+}
+
+struct SkyStop: Decodable {
+    let step: Int
+    let top: String
+    let bottom: String
 }
 
 struct TiledLayerConfig: Decodable {
