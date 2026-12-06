@@ -162,16 +162,22 @@ if "func arrowBottom" not in logic or "FrameEdges" not in view:
     fail("close must rise on a short phone and above the home indicator")
 
 
-def arrow_bottom(visible_bottom, safe_design, preferred):
-    return min(preferred, visible_bottom - max(0, safe_design) - 16)
+def arrow_bottom(visible_bottom, safe_design, preferred, visible_top=0):
+    cap = min(visible_bottom - max(0, safe_design) - 16,
+              visible_top + 0.85 * (visible_bottom - visible_top))
+    return min(preferred, cap)
 
 
-if arrow_bottom(2532, 0, 2470) != 2470:
-    fail("a full frame without a home indicator keeps the history close button")
+if arrow_bottom(2532, 0, 2470) > 2532 * 0.85 + 1:
+    fail("a close button must stay in the upper 85% of the visible band")
+if abs(arrow_bottom(2532, 0, 2470) - 2532 * 0.85) > 1:
+    fail("on a full frame the close button sits on the 85% line, not at 2470")
 if arrow_bottom(2532, 102, 2470) >= 2470:
     fail("the home indicator must lift the close button")
 if arrow_bottom(2306, 0, 2470) > 2306 - 16:
     fail("a short phone must keep close inside the visible frame")
+if arrow_bottom(2306, 0, 2470, 225) > 225 + 0.85 * (2306 - 225) + 1:
+    fail("on SE the close button must stay within 85% of the visible band")
 
 # ArrowButton and letter bag button must use the aspectFill visible band, not only safe area
 # (SE inset is 0, visible bottom ≈ 2306).
@@ -196,6 +202,31 @@ if not (2300 < bottom < 2315):
     fail(f"SE visible bottom expected ~2306, got {bottom}")
 if arrow_bottom(bottom, 0, 2460) > bottom - 16:
     fail("SE must lift the «В сумку» arrow into the visible frame")
+if arrow_bottom(bottom, 0, 2460, top) > top + 0.85 * (bottom - top) + 1:
+    fail("SE arrow must not sit below 85% of the visible band")
+
+if "visibleControlFraction" not in logic or "0.85" not in logic:
+    fail("FrameEdges must cap controls at 85% of the visible band")
+if "func controlCap" not in logic:
+    fail("FrameEdges.controlCap is missing")
+
+journal = (ROOT / "Postman/UI/JournalScreen.swift").read_text(encoding="utf-8")
+if "m.arrowBottom(preferred:" not in journal and "layout(m)" not in journal:
+    fail("the journal arrow must use the visible band, not a fixed 2460")
+if "onTapGesture { onClose() }" not in journal:
+    fail("the journal must close on a tap on the paper")
+if "swipeDownToClose" not in journal:
+    fail("the journal must close on a swipe down")
+
+cards = (ROOT / "Postman/UI/StoryCards.swift").read_text(encoding="utf-8")
+if "var onTap" not in cards.split("private struct SpeechPaper", 1)[1][:800]:
+    fail("SpeechPaper must accept a paper tap to dismiss a non-choice card")
+if "optionNail(index: Int, count: Int, visibleTop" not in cards:
+    fail("choice tags must be laid out against the visible band")
+
+hud = (ROOT / "Postman/UI/HUDView.swift").read_text(encoding="utf-8")
+if "DevOverlayEscape" not in hud or "card.kind != .choice" not in hud:
+    fail("dev overlay escape is missing or can silently skip a choice")
 
 def opening(ids, seen, ever_opened):
     if not ever_opened:

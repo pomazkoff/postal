@@ -92,7 +92,7 @@ struct GameMenuView: View {
     private func closeBottom(_ m: FrameMapper) -> Double {
         let band = FrameEdges.visibleY(viewHeight: m.size.height, originY: m.origin.y, scale: m.scale)
         let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
-        return Double(FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign, preferred: 2460))
+        return Double(FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign, preferred: 2460, visibleTop: band.top))
     }
 
     /// Бирки ниже таблички. Лист начинается под ними и не залезает на карту с сумкой.

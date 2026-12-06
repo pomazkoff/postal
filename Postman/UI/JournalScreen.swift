@@ -18,30 +18,53 @@ struct JournalScreen: View {
 
     var body: some View {
         FrameScreen(dim: 0.6) { m in
+            let lay = layout(m)
             ZStack {
                 Color.clear.contentShape(Rectangle()).onTapGesture { onClose() }
                     .onAppear { SoundPlayback.shared.effect("ui_paper_open") }
-                header(m).position(m.point(585, 300))
+                header(m).position(m.point(585, lay.headerY))
                 let entries = journal.entries
                 if entries.isEmpty {
                     Text(L10n.text("journal.empty"))
                         .font(Ink.label(m.length(40))).foregroundStyle(Ink.chalk)
-                        .position(m.point(585, 1200))
+                        .position(m.point(585, lay.cardY))
                 } else {
-                    cardPager(entries: entries, m: m)
-                        .frame(width: m.length(1170), height: m.length(1780))
-                        .position(m.point(585, 1300))
-                    pager(count: entries.count, m: m).position(m.point(585, 2245))
+                    cardPager(entries: entries, cardMaxH: lay.cardMaxH, m: m)
+                        .frame(width: m.length(1170), height: m.length(lay.cardH))
+                        .position(m.point(585, lay.cardY))
+                    pager(count: entries.count, m: m).position(m.point(585, lay.dotsY))
                 }
-                ArrowButton(title: L10n.text("journal.go"), m: m, bottom: 2460, action: onClose)
+                ArrowButton(title: L10n.text("journal.go"), m: m, bottom: lay.arrowY, action: onClose)
             }
+            .simultaneousGesture(swipeDownToClose)
         }
         .transition(.opacity)
     }
 
+    /// Стрелка внутри видимой полосы (не ниже 85%). Лист и точки заканчиваются выше неё.
+    private func layout(_ m: FrameMapper) -> (headerY: Double, cardY: Double, cardH: Double, cardMaxH: Double, dotsY: Double, arrowY: Double) {
+        let band = FrameEdges.visibleY(viewHeight: m.size.height, originY: m.origin.y, scale: m.scale)
+        let arrowY = m.arrowBottom(preferred: 2460)
+        let dotsY = arrowY - 70
+        let headerY = max(Double(band.top) + 80, 300)
+        let cardTop = headerY + 110
+        let cardBottom = max(cardTop + 700, dotsY - 16)
+        let cardH = cardBottom - cardTop
+        return (headerY, cardTop + cardH / 2, cardH, max(cardH - 10, 600), dotsY, arrowY)
+    }
+
+    private var swipeDownToClose: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { v in
+                if v.translation.height > 80, v.translation.height > abs(v.translation.width) {
+                    onClose()
+                }
+            }
+    }
+
     /// Тот же пейджер, что в онбординге: карточки едут за пальцем, scale/yaw/opacity по дистанции,
     /// картинка внутри едет сильнее рамки; отпускание — spring к странице.
-    private func cardPager(entries: [LogEntry], m: FrameMapper) -> some View {
+    private func cardPager(entries: [LogEntry], cardMaxH: Double, m: FrameMapper) -> some View {
         let n = entries.count
         return GeometryReader { g in
             let pw = g.size.width
@@ -55,7 +78,9 @@ struct JournalScreen: View {
                                     resident: JournalAssets.resident(for: entry, in: engine.story),
                                     chapterFolder: game.chapter.assetsFolder,
                                     m: m,
+                                    maxHeight: cardMaxH,
                                     parallax: d)
+                            .onTapGesture { onClose() }
                             .frame(width: pw)
                             .scaleEffect(1 - 0.08 * min(ad, 1))
                             .rotation3DEffect(.degrees(Double(-d) * 14), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
@@ -189,6 +214,7 @@ private struct JournalCard: View {
     let resident: StoryConfig.Resident?
     let chapterFolder: String
     let m: FrameMapper
+    var maxHeight: Double = 1770
     /// index - progress: для параллакса картинки внутри рамки.
     var parallax: CGFloat = 0
 
@@ -246,7 +272,7 @@ private struct JournalCard: View {
     var body: some View {
         let k = m.scale
         let e = UIArt.entry("sheet")
-        let maxW = m.length(1140), maxH = m.length(1770)
+        let maxW = m.length(1140), maxH = m.length(maxHeight)
         let scale = min(maxW / max(1, e.width * k), maxH / max(1, e.height * k))
         PaperArt(name: "sheet", k: k, scale: scale) { size in
             VStack(alignment: .leading, spacing: m.length(16)) {

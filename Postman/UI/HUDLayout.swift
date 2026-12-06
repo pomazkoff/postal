@@ -112,7 +112,7 @@ struct FrameMapper {
         let band = FrameEdges.visibleY(viewHeight: size.height, originY: origin.y, scale: scale)
         let safeDesign = ScreenInsets.bottom / max(scale, 0.01)
         return Double(FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign,
-                                             preferred: CGFloat(preferred)))
+                                             preferred: CGFloat(preferred), visibleTop: band.top))
     }
 
     /// Центр прямоугольника макета (для .position).

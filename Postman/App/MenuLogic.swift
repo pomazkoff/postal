@@ -170,6 +170,8 @@ enum MenuTabLayout {
 /// Нижний край кадра, который реально виден, и кнопка «закрыть» над ним.
 enum FrameEdges {
     static let canvasHeight: CGFloat = 2532
+    /// Стрелка и кнопки закрытия не ниже этой доли видимой полосы (от её верха).
+    static let visibleControlFraction: CGFloat = 0.85
 
     static func visibleY(viewHeight: CGFloat, originY: CGFloat, scale: CGFloat) -> (top: CGFloat, bottom: CGFloat) {
         let s = max(scale, 0.01)
@@ -178,9 +180,16 @@ enum FrameEdges {
         return (top, bottom)
     }
 
-    /// preferred — желаемый низ корпуса на кадре. Короткий телефон и домашний индикатор поднимают кнопку.
-    static func arrowBottom(visibleBottom: CGFloat, safeDesign: CGFloat, preferred: CGFloat) -> CGFloat {
-        min(preferred, visibleBottom - max(0, safeDesign) - 16)
+    /// Нижний предел для стрелки и бирок: видимая полоса, домашний индикатор и 85% высоты полосы.
+    static func controlCap(visibleTop: CGFloat, visibleBottom: CGFloat, safeDesign: CGFloat = 0) -> CGFloat {
+        let band = max(0, visibleBottom - visibleTop)
+        return min(visibleBottom - max(0, safeDesign) - 16,
+                   visibleTop + visibleControlFraction * band)
+    }
+
+    /// preferred — желаемый низ корпуса на кадре. Короткий телефон, обрезанный кадр и индикатор поднимают кнопку.
+    static func arrowBottom(visibleBottom: CGFloat, safeDesign: CGFloat, preferred: CGFloat, visibleTop: CGFloat = 0) -> CGFloat {
+        min(preferred, controlCap(visibleTop: visibleTop, visibleBottom: visibleBottom, safeDesign: safeDesign))
     }
 }
 

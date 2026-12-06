@@ -167,6 +167,7 @@ struct HUDView: View {
         .onChange(of: game.showAccessNote) { _, _ in maybeAskForReview() }
         .onChange(of: showDeveloper) { _, _ in maybeAskForReview() }
         .onChange(of: watchExpanded) { _, _ in maybeAskForReview() }
+        .modifier(DevOverlayEscape(enabled: DeveloperAccess.isAvailable && canEscapeOverlay, action: escapeOverlay))
         .storyResetAlert(isPresented: $confirmReset)
     }
 
@@ -263,6 +264,54 @@ struct HUDView: View {
     private func closeLetter(_ id: String) {
         letterID = nil
         engine.finishReading(id)
+    }
+
+    /// Dev/TestFlight: свайп вниз или долгое нажатие закрывает оверлей. Выбор и разбор сумки не сбрасываются.
+    private var canEscapeOverlay: Bool {
+        if showDeveloper || letterID != nil || game.showHeroCard || game.marshNote != nil || game.showAccessNote {
+            return true
+        }
+        switch screen {
+        case .none, .sorting: return false
+        case .card(let card), .resident(let card): return card.kind != .choice
+        default: return true
+        }
+    }
+
+    private func escapeOverlay() {
+        guard DeveloperAccess.isAvailable else { return }
+        if showDeveloper { showDeveloper = false; return }
+        if let id = letterID { closeLetter(id); return }
+        if game.showHeroCard { game.showHeroCard = false; return }
+        if game.marshNote != nil { game.marshNote = nil; return }
+        if game.showAccessNote { game.dismissAccessNote(); return }
+        switch screen {
+        case .journal:
+            game.dismissJournal()
+        case .panel(.bag), .panel(.map):
+            panel = nil
+        case .panel(.endCard):
+            engine.markEndCardSeen()
+            panel = nil
+        case .journey:
+            engine.markJourneyCardSeen()
+        case .menu:
+            showMenu = false
+            game.roadMenuOpen = false
+        case .history:
+            showHistory = false
+        case .card(let card):
+            guard card.kind != .choice else { return }
+            finishCard(card)
+        case .resident(let card):
+            guard card.kind != .choice else { return }
+            if let visit = game.residentVisit {
+                visit.engine.dismissCard(card.id)
+                game.endResidentVisit()
+            }
+        case .sorting, .none:
+            break
+        }
     }
 
     // MARK: Кнопки сумки и карты
@@ -519,6 +568,32 @@ struct AccessNote: View {
 }
 
 /// Нижний отступ окна. GeometryReader под ignoresSafeArea иногда отдаёт ноль.
+/// Запасной выход в dev и TestFlight: свайп вниз или долгое нажатие. На карточке выбора не вешается.
+private struct DevOverlayEscape: ViewModifier {
+    var enabled: Bool
+    var action: () -> Void
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 40)
+                        .onEnded { v in
+                            if v.translation.height > 100, v.translation.height > abs(v.translation.width) * 1.2 {
+                                action()
+                            }
+                        }
+                )
+                .simultaneousGesture(
+                    LongPressGesture(minimumDuration: 1.2)
+                        .onEnded { _ in action() }
+                )
+        } else {
+            content
+        }
+    }
+}
+
 enum ScreenInsets {
     static var bottom: CGFloat {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

@@ -125,8 +125,11 @@ struct LetterScreen: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            guard count > 1 else { return }
-            withAnimation(.easeInOut(duration: 0.3)) { page = (page + 1) % count }
+            if count > 1 {
+                withAnimation(.easeInOut(duration: 0.3)) { page = (page + 1) % count }
+            } else {
+                onClose()
+            }
         }
         .pinned(size: CGSize(width: e.width * k, height: e.height * k),
                 anchor: CGPoint(x: e.bodyCenter.x * k, y: e.bodyCenter.y * k),

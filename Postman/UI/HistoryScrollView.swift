@@ -37,7 +37,7 @@ struct HistoryScrollView: View {
     private func paperFrame(_ m: FrameMapper) -> (centerY: CGFloat, width: CGFloat, height: CGFloat, arrowBottom: CGFloat) {
         let band = FrameEdges.visibleY(viewHeight: m.size.height, originY: m.origin.y, scale: m.scale)
         let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
-        let arrowBottom = FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign, preferred: 2470)
+        let arrowBottom = FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign, preferred: 2470, visibleTop: band.top)
         var top: CGFloat = 80
         var height: CGFloat = 2200
         if top < band.top + 12 || top + height > arrowBottom - 24 {

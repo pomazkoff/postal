@@ -7,6 +7,7 @@ private struct SpeechPaper: View {
     var subtitle: String?
     let lines: [StoryConfig.Line]
     var body_: String?
+    var onTap: (() -> Void)? = nil
 
     let scale: CGFloat = 0.95
     let top: CGFloat = 120
@@ -58,6 +59,7 @@ private struct SpeechPaper: View {
         .pinned(size: CGSize(width: e.width * k * scale, height: e.height * k * scale),
                 anchor: CGPoint(x: e.bodyCenter.x * k * scale, y: e.bodyCenter.y * k * scale),
                 at: m.point(center.x, center.y))
+        .simultaneousGesture(TapGesture().onEnded { onTap?() })
     }
 }
 
@@ -148,7 +150,7 @@ struct StoryCardView: View {
     private func delivery(_ m: FrameMapper) -> some View {
         let resident = engine.story.resident(card.resident)
         SpeechPaper(m: m, title: placeName, subtitle: card.items.isEmpty ? L10n.text("card.nothing") : L10n.text("card.delivery"),
-                    lines: card.lines)
+                    lines: card.lines, onTap: onDone)
         ResidentFigure(resident: resident, m: m, assetsFolder: storyChapter.assetsFolder)
         if let first = card.items.first, let item = engine.story.item(first) {
             PlacedArt(name: "hand", m: m, anchor: "bottom", at: CGPoint(x: 900, y: 2190), rotation: -8)
@@ -173,7 +175,7 @@ struct StoryCardView: View {
         let got = card.items.first
         let left = card.missed.first
         SpeechPaper(m: m, title: placeName, subtitle: got != nil ? L10n.text("card.newLetter") : (left != nil ? L10n.text("card.bagFull") : nil),
-                    lines: card.lines)
+                    lines: card.lines, onTap: onDone)
         if let resident = engine.story.resident(card.resident) {
             ResidentFigure(resident: resident, m: m, assetsFolder: storyChapter.assetsFolder, cx: 280)
         }
@@ -197,7 +199,7 @@ struct StoryCardView: View {
 
     @ViewBuilder
     private func scene(_ m: FrameMapper) -> some View {
-        SpeechPaper(m: m, title: card.title ?? placeName, lines: card.lines, body_: card.text)
+        SpeechPaper(m: m, title: card.title ?? placeName, lines: card.lines, body_: card.text, onTap: onDone)
         ResidentFigure(resident: engine.story.resident(card.resident), m: m, assetsFolder: storyChapter.assetsFolder)
         ArrowButton(title: card.id.hasPrefix("resident:") ? L10n.text("card.ok") : L10n.text("card.next"),
                     m: m, bottom: 2460, action: onDone)
@@ -209,7 +211,10 @@ struct StoryCardView: View {
     private func choice(_ m: FrameMapper) -> some View {
         SpeechPaper(m: m, title: card.title ?? placeName, subtitle: placeName,
                     lines: chosen.map { [StoryConfig.Line(who: "", text: $0.result, if: nil)] } ?? [],
-                    body_: card.text)
+                    body_: card.text,
+                    onTap: chosen == nil ? nil : {
+                        if let chosen { engine.resolveChoice(card.id, option: chosen.id); onDone() }
+                    })
         if let chosen {
             ArrowButton(title: L10n.text("card.next"), m: m, bottom: 2460) {
                 engine.resolveChoice(card.id, option: chosen.id)
@@ -231,20 +236,26 @@ struct StoryCardView: View {
     }
 
     /// Гвозди бирок: два варианта — слева выше и справа ниже; три — лесенкой слева, справа, слева.
-    /// Пять (стол на Краю): шаг 165, гвозди 1500…2140. Бирка вместе с наклоном занимает от гвоздя −127 до +108,
-    /// значит верх 1373 (текст бумаги кончается около 1341) и низ 2248 — в видимой области iPhone SE (≈225–2307).
+    /// Пять (стол на Краю): шаг 165, гвозди 1500…2140. Бирка вместе с наклоном занимает от гвоздя −127 до +108.
+    /// Если низ бирки уходит ниже 85% видимой полосы, вся лесенка поднимается, чтобы кнопки остались на экране.
     /// Колонки по x не пересекаются, на одной стороне шаг 330 больше высоты 235.
-    static func optionNail(index: Int, count: Int) -> CGPoint {
-        if count <= 2 { return CGPoint(x: index == 0 ? 120 : 560, y: index == 0 ? 1760 : 1960) }
-        let ys: [CGFloat] = count >= 5 ? [1500, 1665, 1830, 1995, 2140] : [1660, 1860, 2060, 2260]
-        return CGPoint(x: index % 2 == 0 ? 120 : 560, y: ys[min(index, ys.count - 1)])
+    static func optionNail(index: Int, count: Int, visibleTop: CGFloat, visibleBottom: CGFloat) -> CGPoint {
+        let ys: [CGFloat]
+        if count <= 2 { ys = [1760, 1960] }
+        else if count >= 5 { ys = [1500, 1665, 1830, 1995, 2140] }
+        else { ys = [1660, 1860, 2060, 2260] }
+        let used = Array(ys.prefix(max(count, 1)))
+        let cap = FrameEdges.controlCap(visibleTop: visibleTop, visibleBottom: visibleBottom) - 108
+        let lift = max(0, (used.max() ?? 0) - cap)
+        return CGPoint(x: index % 2 == 0 ? 120 : 560, y: used[min(index, used.count - 1)] - lift)
     }
 
     private func optionTag(_ option: StoryConfig.Option, index: Int, count: Int, m: FrameMapper) -> some View {
         let e = UIArt.entry("tag")
         let hole = e.anchor("hole")
         let k = m.scale
-        let at = Self.optionNail(index: index, count: count)
+        let band = FrameEdges.visibleY(viewHeight: m.size.height, originY: m.origin.y, scale: m.scale)
+        let at = Self.optionNail(index: index, count: count, visibleTop: band.top, visibleBottom: band.bottom)
         let left = index % 2 == 0
         let rot = left ? -5.0 : 4.0
         // Серый вариант (гл.5, три действия): виден, причина во второй строке, не нажимается.
@@ -278,7 +289,7 @@ struct StoryCardView: View {
         SpeechPaper(m: m, title: placeName,
                     subtitle: L10n.format("card.finale.steps", Format.steps(storyChapter.lengthSteps),
                                        Format.stepsWord(storyChapter.lengthSteps)),
-                    lines: card.lines)
+                    lines: card.lines, onTap: onDone)
         if let l7 = engine.story.item(event?.receive ?? "l7") {
             PlacedArt(name: l7.art, m: m, at: CGPoint(x: 585, y: 1800), scale: 1.5, rotation: -4)
                 .allowsHitTesting(false)
@@ -294,7 +305,7 @@ struct EndCardView: View {
     let onClose: () -> Void
 
     var body: some View {
-        FrameScreen(dim: 0.72) { m in
+        FrameScreen(dim: 0.72, onBackgroundTap: onClose) { m in
             ZStack {
                 let e = UIArt.entry("sheet")
                 let k = m.scale
@@ -325,6 +336,7 @@ struct EndCardView: View {
                 .pinned(size: CGSize(width: e.width * k, height: e.height * k),
                         anchor: CGPoint(x: e.bodyCenter.x * k, y: e.bodyCenter.y * k),
                         at: m.point(585, 1120))
+                .simultaneousGesture(TapGesture().onEnded { onClose() })
 
                 PlacedArt(name: "plaque", m: m, at: CGPoint(x: 585, y: 330), rotation: -2) { e, f in
                     let t = e.anchor("text")
@@ -385,7 +397,7 @@ struct JourneyCardView: View {
     let onClose: () -> Void
 
     var body: some View {
-        FrameScreen(dim: 0.58) { m in
+        FrameScreen(dim: 0.58, onBackgroundTap: onClose) { m in
             let arrowBottom = m.arrowBottom(preferred: 2460)
             ZStack {
                 Image(uiImage: HUDImages.image("UI/map/postman"))
@@ -418,7 +430,7 @@ struct JourneyCardView: View {
                     .frame(width: size.width, height: size.height, alignment: .center)
                 }
                 .position(m.point(585, 1880))
-                .allowsHitTesting(false)
+                .onTapGesture { onClose() }
 
                 ArrowButton(title: L10n.text("menu.close"), m: m, bottom: Double(arrowBottom), action: onClose)
             }
