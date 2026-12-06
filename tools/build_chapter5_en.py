@@ -148,7 +148,7 @@ QUESTS = {"p_l1": "Take the letter at the Outskirts", "p_l2a": "To the Dachas", 
           "e_open": "Open the envelope", "finale": "The Edge"}
 FATES = {"delivered:l3": "Kuzma's letter was left at the Wire, “for Vera.”",
          "flag:nina_duty": "Nina's letter lies with the man on duty, “poste restante.”",
-         "inBag:l1": "Nina's letter was carried to the pole."}
+         "delivered:l1,!flag:nina_duty": "Nina's letter was carried to the pole."}
 ARRIVALS = {"dachi": "The Dachas. Cottages behind low fences, scarecrows. Five empty boxes on a fence.",
             "veshki": "The Markers. Stakes every forty steps, red rags. “No passage,” unsigned.",
             "kolyuchka": "The Wire. Fences in several rows. A path trodden from the other side.",

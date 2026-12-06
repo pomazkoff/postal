@@ -350,7 +350,7 @@ def build_story():
         "fates": [
             {"settlement": "kolyuchka", "if": "delivered:l3", "text": "Письмо Кузьмы оставлено на Колючке, «для Веры»."},
             {"settlement": "post", "if": "flag:nina_duty", "text": "Письмо Нины лежит у дежурного «до востребования»."},
-            {"settlement": "kray", "if": "inBag:l1", "text": "Письмо Нины донесено до столба."},
+            {"settlement": "kray", "if": "delivered:l1,!flag:nina_duty", "text": "Письмо Нины донесено до столба."},
         ],
         "finaleTitle": "Глава 5 · Край карты", "finaleSubtitle": "пройдена",
         "nextChapter": "Шаги продолжаются. Почта открыта.",

@@ -4019,7 +4019,7 @@
       "fates": {
         "kolyuchka|delivered:l3": "Kuzma's letter was left at the Wire, “for Vera.”",
         "post|flag:nina_duty": "Nina's letter lies with the man on duty, “poste restante.”",
-        "kray|inBag:l1": "Nina's letter was carried to the pole."
+        "kray|delivered:l1,!flag:nina_duty": "Nina's letter was carried to the pole."
       },
       "arrivals": {
         "dachi": "The Dachas. Cottages behind low fences, scarecrows. Five empty boxes on a fence.",

@@ -1860,7 +1860,7 @@
     },
     {
       "settlement": "kray",
-      "if": "inBag:l1",
+      "if": "delivered:l1,!flag:nina_duty",
       "text": "Письмо Нины донесено до столба."
     }
   ],
