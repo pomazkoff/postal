@@ -1,0 +1,442 @@
+{
+ "places": {
+  "okraina": {
+   "pixelSize": [
+    1164,
+    1486
+   ],
+   "dx": -582,
+   "height": 1486
+  },
+  "stolby": {
+   "pixelSize": [
+    1164,
+    1399
+   ],
+   "dx": -582,
+   "height": 1399
+  },
+  "dachi": {
+   "pixelSize": [
+    1164,
+    1081
+   ],
+   "dx": -582,
+   "height": 1081
+  },
+  "veshki": {
+   "pixelSize": [
+    1164,
+    714
+   ],
+   "dx": -582,
+   "height": 714
+  },
+  "kolyuchka": {
+   "pixelSize": [
+    1164,
+    1509
+   ],
+   "dx": -582,
+   "height": 1509
+  },
+  "pole": {
+   "pixelSize": [
+    1164,
+    655
+   ],
+   "dx": -582,
+   "height": 655
+  },
+  "post": {
+   "pixelSize": [
+    1164,
+    736
+   ],
+   "dx": -582,
+   "height": 736
+  },
+  "greben": {
+   "pixelSize": [
+    1164,
+    1760
+   ],
+   "dx": -582,
+   "height": 1760
+  },
+  "kray": {
+   "pixelSize": [
+    1158,
+    1760
+   ],
+   "dx": -582,
+   "height": 1760
+  }
+ },
+ "source": "walking-sim/strip/full/ch5_strip_v53_play.png",
+ "road": {
+  "okraina_1": [
+   2400,
+   440
+  ],
+  "okraina_2": [
+   2400,
+   440
+  ],
+  "stolby_1": [
+   2400,
+   440
+  ],
+  "stolby_2": [
+   2400,
+   440
+  ],
+  "dachi_1": [
+   2400,
+   440
+  ],
+  "dachi_2": [
+   2400,
+   440
+  ],
+  "veshki_1": [
+   2400,
+   440
+  ],
+  "veshki_2": [
+   2400,
+   440
+  ],
+  "kolyuchka_1": [
+   2400,
+   440
+  ],
+  "kolyuchka_2": [
+   2400,
+   440
+  ],
+  "pole_1": [
+   2400,
+   440
+  ],
+  "pole_2": [
+   2400,
+   440
+  ],
+  "post_1": [
+   2400,
+   440
+  ],
+  "post_2": [
+   2400,
+   440
+  ],
+  "greben_1": [
+   2400,
+   440
+  ],
+  "greben_2": [
+   2400,
+   440
+  ],
+  "kray_1": [
+   2400,
+   440
+  ],
+  "kray_2": [
+   2400,
+   440
+  ]
+ },
+ "chars": {
+  "agnia_kray": {
+   "kind": "resident",
+   "pixelSize": [
+    201,
+    360
+   ],
+   "height": 360,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     229,
+     404
+    ],
+    "groundY": 390
+   }
+  },
+  "agnia_post": {
+   "kind": "resident",
+   "pixelSize": [
+    126,
+    430
+   ],
+   "height": 430,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     154,
+     474
+    ],
+    "groundY": 460
+   }
+  },
+  "cat_dachi": {
+   "kind": "ambient",
+   "pixelSize": [
+    125,
+    110
+   ],
+   "height": 110,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     153,
+     154
+    ],
+    "groundY": 140
+   }
+  },
+  "cat_okraina": {
+   "kind": "ambient",
+   "pixelSize": [
+    96,
+    120
+   ],
+   "height": 120,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     124,
+     164
+    ],
+    "groundY": 150
+   }
+  },
+  "crow": {
+   "kind": "ambient",
+   "pixelSize": [
+    93,
+    95
+   ],
+   "height": 95,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     121,
+     139
+    ],
+    "groundY": 125
+   }
+  },
+  "crow_fly": {
+   "kind": "ambient",
+   "pixelSize": [
+    134,
+    110
+   ],
+   "height": 110,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     162,
+     154
+    ],
+    "groundY": 140
+   }
+  },
+  "dog_post": {
+   "kind": "ambient",
+   "pixelSize": [
+    250,
+    190
+   ],
+   "height": 190,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     278,
+     234
+    ],
+    "groundY": 220
+   }
+  },
+  "fox": {
+   "kind": "ambient",
+   "pixelSize": [
+    234,
+    130
+   ],
+   "height": 130,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     262,
+     174
+    ],
+    "groundY": 160
+   }
+  },
+  "hare_pole": {
+   "kind": "ambient",
+   "pixelSize": [
+    62,
+    120
+   ],
+   "height": 120,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     90,
+     164
+    ],
+    "groundY": 150
+   }
+  },
+  "hedgehog_veshki": {
+   "kind": "ambient",
+   "pixelSize": [
+    90,
+    60
+   ],
+   "height": 60,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     118,
+     104
+    ],
+    "groundY": 90
+   }
+  },
+  "hen_brown": {
+   "kind": "ambient",
+   "pixelSize": [
+    99,
+    100
+   ],
+   "height": 100,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     127,
+     144
+    ],
+    "groundY": 130
+   }
+  },
+  "hen_white": {
+   "kind": "ambient",
+   "pixelSize": [
+    99,
+    100
+   ],
+   "height": 100,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     127,
+     144
+    ],
+    "groundY": 130
+   }
+  },
+  "lizard": {
+   "kind": "ambient",
+   "pixelSize": [
+    166,
+    45
+   ],
+   "height": 45,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     194,
+     89
+    ],
+    "groundY": 75
+   }
+  },
+  "magpie": {
+   "kind": "ambient",
+   "pixelSize": [
+    136,
+    90
+   ],
+   "height": 90,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     164,
+     134
+    ],
+    "groundY": 120
+   }
+  },
+  "raven": {
+   "kind": "ambient",
+   "pixelSize": [
+    127,
+    120
+   ],
+   "height": 120,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     155,
+     164
+    ],
+    "groundY": 150
+   }
+  },
+  "semyon_post": {
+   "kind": "resident",
+   "pixelSize": [
+    169,
+    430
+   ],
+   "height": 430,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     197,
+     474
+    ],
+    "groundY": 460
+   }
+  },
+  "sparrow": {
+   "kind": "ambient",
+   "pixelSize": [
+    63,
+    50
+   ],
+   "height": 50,
+   "idle": {
+    "frames": 24,
+    "fps": 12,
+    "frameSize": [
+     91,
+     94
+    ],
+    "groundY": 80
+   }
+  }
+ }
+}

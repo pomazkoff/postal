@@ -94,6 +94,8 @@ struct StoryConfig: Decodable {
         let flags: [String]?
         /// Спутник, который идёт рядом с почтальоном на шагах from…to главы, если выполнено if.
         let companion: Companion?
+        /// Выбор только руками игрока: без автоответа почтальона (вскрыть конверт на Краю).
+        let manual: Bool?
     }
 
     struct Companion: Decodable {

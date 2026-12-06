@@ -74,6 +74,10 @@ enum BagPolicy {
                                         Drop(event: "s_agnia", step: 39550)]
         case (4, "find_stub"): return [Drop(event: "s_agnia", step: 39550)]
         case (4, "l7"): return [Drop(event: "d_otdelenie", step: 39500)]
+        // Гл.5: письмо Кузьмы — ящик «для Веры» на Колючке; письмо Нины Тиме — до столба на Краю
+        // (или дежурному «до востребования» ответом в e_nina). Остальное читают на месте.
+        case (5, "l3"): return [Drop(event: "d_kolyuchka", step: 23000)]
+        case (5, "l1"): return [Drop(event: "finale", step: 45000)]
         default:
             return []
         }
@@ -140,6 +144,26 @@ enum BagPolicy {
         case (4, "find_blank"): return "p_blank"
         case (4, "find_stub"): return "p_stub"
         case (4, "find_cup"): return "p_cup"
+        case (5, "envelope"): return "p_env"
+        case (5, "l1"): return "p_l1"
+        case (5, "l2a"): return "p_l2a"
+        case (5, "l2b"): return "p_l2b"
+        case (5, "l3"): return "p_l3"
+        case (5, "l4"): return "p_l4"
+        case (5, "l5"): return "p_l5"
+        case (5, "l6"): return "p_l6"
+        case (5, "ksenia"): return "p_ksenia"
+        case (5, "item_list"): return "p_list"
+        case (5, "item_pole"): return "p_pole"
+        case (5, "item_log"): return "p_log"
+        case (5, "item_key"): return "p_key"
+        case (5, "find_insul"): return "p_insul"
+        case (5, "find_calendar"): return "e_dacha"
+        case (5, "find_ribbon"): return "p_ribbon"
+        case (5, "find_lid"): return "p_lid"
+        case (5, "find_tv"): return "p_tv"
+        case (5, "find_log"): return "p_findlog"
+        case (5, "note_duty"): return "p_note_duty"
         default: return nil
         }
     }
@@ -258,6 +282,7 @@ enum BagPolicy {
         case "s_kolya_dam": return "bag.handed.s_kolya_dam"
         case "s_nyura": return "bag.handed.s_nyura"
         case "s_agnia": return "bag.handed.s_agnia"
+        case "d_kolyuchka": return "bag.handed.d_kolyuchka"
         default: return "bag.handed.other"
         }
     }

@@ -26,6 +26,27 @@ final class ChapterEngine: ObservableObject {
         return kept
     }()
 
+    /// Итоги прошлых глав для «legacy:…» (гл.5). Сейвы читаются один раз. Нет сейва — считаем ровную дорогу.
+    private lazy var legacy: Set<String> = {
+        var out = Set<String>()
+        guard self.story.chapter > 1 else { return out }
+        var saves: [Int: ChapterState] = [:]
+        for id in 1..<self.story.chapter {
+            if let s = ChapterStateStore(fileName: "chapter\(id)_state.json").load() { saves[id] = s }
+        }
+        // Секретные письма Веры по главам: вскрыто хоть одно — Вера в гл.5 пишет коротко и без списка.
+        let secrets: [(Int, String)] = [(1, "l5"), (2, "l8"), (3, "l7")]
+        let opened = secrets.filter { saves[$0.0]?.opened.contains($0.1) == true }.count
+        let niiTrust = saves[1].map { ($0.trust["nii"] ?? 0) > 0 } ?? true
+        if opened == 0 && niiTrust { out.insert("vera_list") }
+        if opened >= 2 { out.insert("secrets2") }
+        if let ch4 = saves[4] {
+            for f in ch4.flags { out.insert("ch4.\(f)") }
+            if ch4.flags.contains("believe_kuzma") || ch4.flags.contains("believe_vera") { out.insert("believe_key") }
+        }
+        return out
+    }()
+
     /// Как решаются выборы без игрока. Источник — story json `choicePolicy` (переключается в DEBUG).
     enum ChoiceMode: String, CaseIterable {
         /// Пуш с кнопками; нет ответа до следующей остановки или timeoutSteps — выбирает почтальон (default).
@@ -267,6 +288,8 @@ final class ChapterEngine: ObservableObject {
         // "trust:kadushki" — доверие поселения > 0, "distrust:kadushki" — < 0.
         case "trust": return (state.trust[id] ?? 0) > 0
         case "distrust": return (state.trust[id] ?? 0) < 0
+        // "legacy:vera_list" — итог прошлых глав (см. legacy).
+        case "legacy": return legacy.contains(id)
         default: return false
         }
     }
@@ -412,6 +435,8 @@ final class ChapterEngine: ObservableObject {
     /// 400 шагов считаются от более позднего из шага остановки и шага, когда пуш уже показан.
     /// Пока заранее поставленный пуш ещё не показан и игра не на экране, эти 400 шагов не идут.
     private func shouldAutoResolve(after index: Int, step: Int) -> Bool {
+        // Ручной выбор (вскрыть конверт на Краю) почтальон за игрока не делает.
+        if case .event(let event) = timeline[index].kind, event.manual == true { return false }
         switch choiceMode {
         case .wait: return false
         case .auto: return true
@@ -490,6 +515,12 @@ final class ChapterEngine: ObservableObject {
                     guard shouldAutoResolve(after: index, step: event.step),
                           let option = defaultOption(event) else { break loop }
                     applyChoice(event, option, by: .postman)
+                    changed = true
+                    continue loop
+                }
+                // Событие с условием (вариант письма, вещь для стола): не выполнено — молча пропускаем.
+                if let req = event.requires, !check(req) {
+                    state.doneEvents.insert(event.id)
                     changed = true
                     continue loop
                 }
@@ -641,7 +672,7 @@ final class ChapterEngine: ObservableObject {
     /// или вышли 400 шагов) и игрок не отказался.
     private func personalDiscoveryStep(_ id: String) -> Int? {
         let pickups = orderedEvents.compactMap { event -> Int? in
-            guard event.type == .pickup, event.item == id else { return nil }
+            guard event.type == .pickup, event.item == id, check(event.requires) else { return nil }
             return event.step
         }
         if let step = pickups.min() { return step }
