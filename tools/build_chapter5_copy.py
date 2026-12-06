@@ -90,7 +90,7 @@ HISTORY = {
  "k5_line": ("Столбы и Дачи", "The Poles and the Dachas", "Линия оборвана. Дачи пустые. Ящики на заборах открыты.",
              "The line is cut. The dachas are empty. The boxes on the fences hang open."),
  "k5_fence": ("Колючка", "The Wire", "Тропа за забором утоптана с той стороны.", "The path beyond the fence is trodden from the other side."),
- "k5_post": ("Пост", "The Post", "На Посту по радио погода. Сорок один имя прочитан вслух.",
+ "k5_post": ("Пост", "The Post", "На Посту по радио погода. Сорок одно имя прочитано вслух.",
              "At the Post the radio gives the weather. Forty-one names were read aloud."),
  "k5_ridge": ("Гребень", "The Ridge", "С гребня видна вся дорога.", "From the ridge you can see the whole road."),
  "k5_kray": ("Край", "The Edge", "А.Л. с мешками у столба. Конверт вскрыт.", "A.L. with the sacks by the pole. The envelope is open."),

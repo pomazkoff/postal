@@ -128,6 +128,13 @@ enum StoryChronicle {
         Beat(id: "fourth", chapterID: 4, step: 39600, eventID: "p_l8", residentID: nil, placeID: "otdelenie"),
         Beat(id: "versions", chapterID: 4, step: 41000, eventID: "e_believe", residentID: "agnia_stvor", placeID: "otdelenie"),
         Beat(id: "upper", chapterID: 4, step: 45000, eventID: "finale", residentID: nil, placeID: "verkhnyaya"),
+        // Глава 5 «Край карты»: кадры по ходу (канон «Кадры Истории»). Страница «Что сложилось» — часть B.
+        Beat(id: "k5_env", chapterID: 5, step: 40, eventID: "p_env", residentID: nil, placeID: "okraina"),
+        Beat(id: "k5_line", chapterID: 5, step: 11000, eventID: "e_dacha", residentID: nil, placeID: "dachi"),
+        Beat(id: "k5_fence", chapterID: 5, step: 26000, eventID: "e_fence", residentID: nil, placeID: "kolyuchka"),
+        Beat(id: "k5_post", chapterID: 5, step: 37500, eventID: "e_names", residentID: "semyon_post", placeID: "post"),
+        Beat(id: "k5_ridge", chapterID: 5, step: 42500, eventID: "s_ridge", residentID: nil, placeID: "post"),
+        Beat(id: "k5_kray", chapterID: 5, step: 44300, eventID: "e_open", residentID: "agnia_kray", placeID: "kray"),
     ]
 
     static func facts(world: WorldConfig, activeIndex: Int, activeSteps: Int,
@@ -160,6 +167,7 @@ enum StoryChronicle {
     }
 
     private static func titleKey(_ id: String) -> String {
+        if id.hasPrefix("k5_") { return "history.main.\(id).title" }
         switch id {
         case "road": return "history.main.road.title"
         case "stilts": return "history.main.stilts.title"
@@ -229,6 +237,12 @@ enum StoryChronicle {
     }
 
     private static func prose(_ id: String, here: Progress, valley: Progress) -> String? {
+        if id.hasPrefix("k5_") {
+            // Сорок один вслух — только если прочли вслух. Остальные кадры — по самому событию.
+            if id == "k5_post", here.choices["e_names"] != "aloud" { return nil }
+            if id == "k5_kray", here.choices["e_open"] != "open" { return nil }
+            return L10n.text("history.main.\(id).body")
+        }
         switch id {
         case "road":
             var lines = [L10n.text("history.main.road.out")]

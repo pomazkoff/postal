@@ -31,8 +31,12 @@ if 'opened.contains("l5")' not in src:
     fail("Pimen's inner tape waits until the seal is opened")
 if "history.main.belfry.fortyone" not in src:
     fail("the number 41 is only the outside of the account")
-if "chapterID: 5" in src:
-    fail("chapter 5 is not part of the playable history")
+# Глава 5 «Край карты»: кадры по ходу есть; страница «Что сложилось» (ступени Счёта) — не в хронике.
+for k5 in ("k5_env", "k5_line", "k5_fence", "k5_post", "k5_ridge", "k5_kray"):
+    if f'"{k5}"' not in src:
+        fail(f"chapter 5 frame {k5} is missing")
+if 'choices["e_names"] != "aloud"' not in src:
+    fail("the forty-one frame waits for names read aloud")
 if src.count("chapterID: 4,") < 15:
     fail("chapter 4 history is thinner than chapter 3")
 for key in ("e_sluice", "e_kotel", "e_address", "e_believe"):
