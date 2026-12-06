@@ -167,7 +167,15 @@ enum StoryChronicle {
     }
 
     private static func titleKey(_ id: String) -> String {
-        if id.hasPrefix("k5_") { return "history.main.\(id).title" }
+        switch id {
+        case "k5_env": return "history.main.k5_env.title"
+        case "k5_line": return "history.main.k5_line.title"
+        case "k5_fence": return "history.main.k5_fence.title"
+        case "k5_post": return "history.main.k5_post.title"
+        case "k5_ridge": return "history.main.k5_ridge.title"
+        case "k5_kray": return "history.main.k5_kray.title"
+        default: break
+        }
         switch id {
         case "road": return "history.main.road.title"
         case "stilts": return "history.main.stilts.title"
@@ -241,7 +249,15 @@ enum StoryChronicle {
             // Сорок один вслух — только если прочли вслух. Остальные кадры — по самому событию.
             if id == "k5_post", here.choices["e_names"] != "aloud" { return nil }
             if id == "k5_kray", here.choices["e_open"] != "open" { return nil }
-            return L10n.text("history.main.\(id).body")
+            switch id {
+            case "k5_env": return L10n.text("history.main.k5_env.body")
+            case "k5_line": return L10n.text("history.main.k5_line.body")
+            case "k5_fence": return L10n.text("history.main.k5_fence.body")
+            case "k5_post": return L10n.text("history.main.k5_post.body")
+            case "k5_ridge": return L10n.text("history.main.k5_ridge.body")
+            case "k5_kray": return L10n.text("history.main.k5_kray.body")
+            default: return nil
+            }
         }
         switch id {
         case "road":

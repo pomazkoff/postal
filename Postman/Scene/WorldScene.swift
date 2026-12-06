@@ -21,7 +21,7 @@ final class WorldScene: SKScene, UIGestureRecognizerDelegate {
     private var lazyNodes: [(node: LazySpriteNode, layer: SKNode)] = []
     /// Живые сценки болот. Мало, паузятся за кадром, текстуры не выгружаются.
     private var lifeNodes: [SKNode] = []
-    /// Кадры живности главы (ambient/anim.json): кадр, линия земли, fps. Читается один раз на папку.
+    /// Кадры живности главы (anim.json в папке ambient): кадр, линия земли, fps. Читается один раз на папку.
     fileprivate var lifeAnimCache: [String: [String: LifeAnim]] = [:]
     /// Тапы глав по ключу "<глава>.<id>" и пропсы основного плана по "<глава>|<image>|<step>" — для отклика на тап.
     fileprivate var marshTapSpecs: [String: MarshTap] = [:]
@@ -1573,7 +1573,8 @@ extension WorldScene {
 
     private func lifeAnims(_ chapter: ChapterConfig) -> [String: LifeAnim] {
         if let cached = lifeAnimCache[chapter.assetsFolder] { return cached }
-        let url = WorldConfigLoader.assetsRoot.appendingPathComponent("\(chapter.assetsFolder)/ambient/anim.json")
+        let url = WorldConfigLoader.assetsRoot.appendingPathComponent(chapter.assetsFolder)
+            .appendingPathComponent("ambient").appendingPathComponent("anim.json")
         let table = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([String: LifeAnim].self, from: $0) } ?? [:]
         lifeAnimCache[chapter.assetsFolder] = table
         return table
