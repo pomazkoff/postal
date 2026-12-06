@@ -28,3 +28,7 @@ _reg_shots/
 *.xcarchive/
 _asc_shots/
 store/asc_screenshots/
+
+# Python
+__pycache__/
+*.pyc
