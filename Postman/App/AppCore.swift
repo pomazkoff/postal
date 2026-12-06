@@ -203,9 +203,12 @@ final class AppCore {
             while chapterIndex < idx {
                 engine.update(chapterSteps: chapter.lengthSteps)
                 switchToChapter(chapterIndex + 1)
+                // Файл новой главы мог быть с якорем pending: ставим его на этот же total, не на следующий sync.
+                engine.settlePendingAnchor(total: total)
             }
         } else if idx != chapterIndex {
             switchToChapter(idx)
+            engine.settlePendingAnchor(total: total)
         }
         engine.update(chapterSteps: chapterSteps(total: total))
         if UIApplication.shared.applicationState == .active {
