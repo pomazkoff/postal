@@ -677,9 +677,8 @@
     {
       "id": "d_kolyuchka",
       "step": 23000,
-      "type": "pickup",
+      "type": "scene",
       "settlement": "kolyuchka",
-      "item": "l3",
       "title": "Для Веры",
       "lines": [
         {

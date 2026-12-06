@@ -241,7 +241,8 @@ def build_story():
            push=[L("Вешки. Обломок шеста, 86.")]),
         ev("p_ribbon", 19000, "pickup", "veshki", item="find_ribbon", title="Лоскут",
            lines=[L("Красная лента завязана не на вешке, а на проволоке под ней.")], push=[L("Вешки. Лоскут не на месте.")]),
-        ev("d_kolyuchka", 23000, "pickup", "kolyuchka", item="l3", title="Для Веры",
+        # Сдача l3: сцена, письмо снимает settleCarried по BagPolicy.drops (5, l3) → d_kolyuchka.
+        ev("d_kolyuchka", 23000, "scene", "kolyuchka", title="Для Веры",
            lines=[L("Письмо Кузьмы можно оставить в ящике «для Веры» на столбе забора.")], push=[L("Колючка. Ящик «для Веры».")]),
         ev("p_l4", 24000, "pickup", "kolyuchka", item="l4", title="Замеры 7,3",
            lines=[L("В ящике тетрадный лист заглавными. Митя. Читается здесь.")], push=[L("Колючка. Лист Мити, «Приём».")]),
