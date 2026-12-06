@@ -3752,13 +3752,16 @@
               "result": "Agnia takes the list and the log. “Collection on Thursday,” she says, and ties the sack.",
               "locked": [
                 {
-                  "text": "Need the list and the log"
-                },
-                {
-                  "text": "Need the list and the log"
-                },
-                {
                   "text": "Too little gathered"
+                },
+                {
+                  "text": "Too little understood"
+                },
+                {
+                  "text": "Need the list and the log"
+                },
+                {
+                  "text": "Need the list and the log"
                 }
               ]
             },

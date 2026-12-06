@@ -115,6 +115,8 @@ if set(fin) != {"air", "free", "kray"} or fin["kray"].get("locked"): fail("three
 for o in fin.values():
     for l in o.get("locked", []):
         if len(l["text"]) > 22: fail(f"grey reason too long for one tag line: {l['text']}")
+if [l["if"] for l in fin.get("air", {}).get("locked", [])][:2] != ["tier:low", "tier:mid"]: fail("air: tier:low then tier:mid before item locks")
+if [l["if"] for l in fin.get("free", {}).get("locked", [])] != ["tier:low"]: fail("free: locked only on tier:low")
 titles = events.get("s_titles", {}).get("lines", [])
 if len(titles) != 42 or [l["text"] for l in titles[:3]] != ["Тимофей.", "Лида.", "Галя."]: fail("titles: 41 names + last line")
 if "\n\n" not in next(o for o in events["e_nina"]["options"] if o["id"] == "open")["result"]: fail("e_nina open must show the letter")
