@@ -1041,10 +1041,19 @@ final class ChapterEngine: ObservableObject {
         liveViewing = false
     }
 
-    /// Якорь отложен до загрузки шагов: ставим его по первому настоящему total.
+    /// Якорь отложен до загрузки шагов: ставим его один раз по первому настоящему total.
+    /// Повторно не вызывается: уже стоящий якорь не двигаем, иначе новые шаги «съедаются».
     func settlePendingAnchor(total: Int) {
         guard state.anchorPending == true else { return }
         state.anchorTotalSteps = max(0, total)
+        state.anchorPending = nil
+        commit()
+    }
+
+    /// Консольный прыжок: якорь = начало главы на мировой ленте, как если бы до неё дошли ногами.
+    /// Снимает pending, чтобы следующая синхронизация не переписала якорь текущим total.
+    func pinChapterAnchor(_ anchor: Int) {
+        state.anchorTotalSteps = max(0, anchor)
         state.anchorPending = nil
         commit()
     }

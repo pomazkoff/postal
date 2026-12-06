@@ -27,8 +27,10 @@ if "setDebugTotal(worldStep)" not in go:
     fail("a chapter jump does not advance the step count to the world step")
 if "forceChapterBaseSteps = steps.totalSteps - local" not in go:
     fail("a jump past the health total does not pin the virtual step")
-if "forceChapterIndex = nil" not in go:
-    fail("a jump that the step count can reach still leaves the force on")
+if "forceChapterIndex = idx" not in go:
+    fail("a chapter jump does not pin the forced chapter (resolveIndex would bounce back)")
+if "pinChapterAnchor(target.startStep)" not in go:
+    fail("a chapter jump does not pin the save anchor to the chapter start")
 if "jumpToSteps(worldSteps" not in go:
     fail("a chapter jump does not move the walking scene")
 world_steps = game.split("func worldSteps", 1)[1].split("func ", 1)[0]

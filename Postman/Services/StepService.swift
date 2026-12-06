@@ -236,6 +236,9 @@ final class StepService: ObservableObject {
     func addDebugSteps(_ n: Int) {
         store.debugExtraToday += n
         store.debugExtraTotal += n
+        // Сразу, не дожидаясь HealthKit: иначе консоль «добавляет шаги», а мир и HUD стоят до конца refresh.
+        todaySteps += n
+        totalSteps += n
         Task { await refresh() }
     }
 

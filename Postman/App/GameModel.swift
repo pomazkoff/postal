@@ -333,18 +333,21 @@ final class GameModel: ObservableObject {
         let local = max(0, min(target.lengthSteps, localStep))
         let worldStep = target.startStep + local
         let real = max(0, steps.totalSteps - progress.debugExtraTotal)
-        if real > worldStep {
-            progress.forceChapterIndex = idx
-            progress.forceChapterBaseSteps = steps.totalSteps - local
-        } else {
-            progress.forceChapterIndex = nil
-            progress.forceChapterBaseSteps = nil
+        // Если реальных шагов ещё нет — поднимаем «всего» до мировой точки.
+        // Форс не снимаем: иначе syncEngine (якорь = текущий total или незакрытая
+        // предыдущая глава) вернёт почтальона на место, и мир не сдвинется.
+        if real <= worldStep {
             steps.setDebugTotal(worldStep)
         }
+        progress.forceChapterIndex = idx
+        progress.forceChapterBaseSteps = steps.totalSteps - local
         let core = AppCore.shared
         if core.chapterIndex != idx {
             core.switchToChapter(idx)
         }
+        // Якорь сейва = startStep, как при приходе ногами. Не current total:
+        // иначе chapterSteps = 0, а settlePendingAnchor закрепил бы эту ошибку.
+        core.engine.pinChapterAnchor(target.startStep)
         core.syncEngine(total: steps.totalSteps)
         chapterIndex = progress.forceChapterIndex ?? core.chapterIndex
         scene.jumpToSteps(worldSteps(total: steps.totalSteps))

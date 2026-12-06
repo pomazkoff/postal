@@ -248,6 +248,16 @@ class ChapterProgressTests(unittest.TestCase):
         sync = body(CORE, 'func syncEngine(total: Int)')
         self.assertIn('engine.settlePendingAnchor(total: total)', sync)
         self.assertLess(sync.index('settlePendingAnchor'), sync.index('onboardingDone'))
+        # Launch must not first-open a chapter at total 0 (would dump all HealthKit steps at once).
+        self.assertIn('total: nil', body(CORE, 'private init()'))
+        self.assertNotIn('makeEngine(world: world, chapterIndex: startIndex, progress: progress, total: 0)', CORE)
+        go = body(MODEL, 'func developerGo(chapterIndex')
+        self.assertIn('pinChapterAnchor(target.startStep)', go)
+        self.assertIn('forceChapterIndex = idx', go)
+        self.assertIn('forceChapterBaseSteps = steps.totalSteps - local', go)
+        self.assertIn('setDebugTotal(worldStep)', go)
+        add = body((ROOT / 'Postman/Services/StepService.swift').read_text(), 'func addDebugSteps(')
+        self.assertIn('totalSteps += n', add)
 
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')

@@ -54,7 +54,9 @@ final class AppCore {
         self.chapterIndex = startIndex
         let chapter = world.chapters[startIndex]
         ResidentLibrary.chapterAssetsFolder = chapter.assetsFolder
-        self.engine = Self.makeEngine(world: world, chapterIndex: startIndex, progress: progress, total: 0)
+        // total: nil — шаги ещё не загружены. Нельзя передавать 0: иначе новая глава 2+
+        // получит якорь 0, и после HealthKit все шаги сразу лягут в главу (рывок / «съеденный» путь).
+        self.engine = Self.makeEngine(world: world, chapterIndex: startIndex, progress: progress, total: nil)
 
         bindEngineNotifications()
         notifier.registerCategories(for: engine.story)
