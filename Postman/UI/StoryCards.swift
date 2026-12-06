@@ -124,7 +124,7 @@ struct StoryCardView: View {
     }
 
     var body: some View {
-        FrameScreen(dim: 0.6) { m in
+        FrameScreen(dim: 0.6, onBackgroundTap: card.kind == .choice ? nil : onDone) { m in
             ZStack {
                 switch card.kind {
                 case .delivery: delivery(m)

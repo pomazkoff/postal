@@ -203,6 +203,8 @@ struct TagArt: View {
 /// Полноэкранный слой в координатах кадра макета (как сцена: aspectFill).
 struct FrameScreen<Content: View>: View {
     var dim: Double = 0.62
+    /// Тап по затемнению (не по кнопке и не по бумаге). Для карточек без выбора — закрыть экран.
+    var onBackgroundTap: (() -> Void)? = nil
     @ViewBuilder var content: (FrameMapper) -> Content
 
     var body: some View {
@@ -212,6 +214,7 @@ struct FrameScreen<Content: View>: View {
                 // Мир приглушён: тёмная бирюза из палитры (style-guide §3).
                 Color(red: 0.03, green: 0.09, blue: 0.10).opacity(dim)
                     .contentShape(Rectangle())
+                    .onTapGesture { onBackgroundTap?() }
                 content(m)
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -232,8 +235,11 @@ struct ArrowButton: View {
     var body: some View {
         let e = UIArt.entry("arrow")
         let b = e.body
+        // Не уезжаем под home indicator и нижнюю обрезку aspectFill (iPhone SE: видимо до ~2307).
+        let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
+        let clampedBottom = min(bottom, 2532 - safeDesign - 16)
         // Правый нижний угол предмета (без тени) — в (right, bottom) кадра.
-        let center = CGPoint(x: CGFloat(right) - b.width / 2, y: CGFloat(bottom) - b.height / 2)
+        let center = CGPoint(x: CGFloat(right) - b.width / 2, y: CGFloat(clampedBottom) - b.height / 2)
         Button(action: action) {
             ArtView(name: "arrow", k: m.scale, flipX: flip) { e, f in
                 let t = e.anchor("text")

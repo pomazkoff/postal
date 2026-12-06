@@ -256,8 +256,13 @@ class ChapterProgressTests(unittest.TestCase):
         self.assertIn('forceChapterIndex = idx', go)
         self.assertIn('forceChapterBaseSteps = steps.totalSteps - local', go)
         self.assertIn('setDebugTotal(worldStep)', go)
+        self.assertIn('liveViewing = false', go)
+        self.assertIn('engine.journal(chapterSteps:', go)
         add = body((ROOT / 'Postman/Services/StepService.swift').read_text(), 'func addDebugSteps(')
         self.assertIn('totalSteps += n', add)
+        sync = body(CORE, 'func syncEngine(total: Int)')
+        # After switchToChapter the new engine may still have a pending anchor — settle on this total.
+        self.assertGreaterEqual(sync.count('settlePendingAnchor(total: total)'), 3)
 
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')

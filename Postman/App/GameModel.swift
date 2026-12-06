@@ -324,9 +324,10 @@ final class GameModel: ObservableObject {
     }
 
     /// Служебный переход туда же, куда игрок пришёл бы ногами.
-    /// Если счётчик Здоровья ещё не дошёл — добираем debug-шагами и снимаем форс,
-    /// чтобы глава, бирка, сюжет и лента сошлись на одном мировом шаге.
+    /// Если счётчик Здоровья ещё не дошёл — добираем debug-шагами.
+    /// Форс всегда оставляем: иначе якорь или незакрытая предыдущая глава откатят прыжок.
     /// Если шагов Здоровья уже больше — форс держит виртуальную точку, не уменьшая счётчик.
+    /// События по дороге уходят в журнал «пока вас не было», а не стопкой карточек поверх новой сцены.
     func developerGo(chapterIndex index: Int, localStep: Int) {
         let idx = max(0, min(world.chapters.count - 1, index))
         let target = world.chapters[idx]
@@ -348,8 +349,15 @@ final class GameModel: ObservableObject {
         // Якорь сейва = startStep, как при приходе ногами. Не current total:
         // иначе chapterSteps = 0, а settlePendingAnchor закрепил бы эту ошибку.
         core.engine.pinChapterAnchor(target.startStep)
+        // Игра открыта, liveViewing часто уже true: update тогда не собирает журнал,
+        // а кладёт все карточки (с первой — «конверт в подкладке») поверх уже Краевой сцены.
+        core.engine.liveViewing = false
         core.syncEngine(total: steps.totalSteps)
         chapterIndex = progress.forceChapterIndex ?? core.chapterIndex
+        let localNow = chapterSteps(total: steps.totalSteps)
+        journal = core.engine.journal(chapterSteps: localNow)
+        if journal == nil { core.engine.liveViewing = true }
+        pendingReturnCheck = false
         scene.jumpToSteps(worldSteps(total: steps.totalSteps))
         objectWillChange.send()
     }
