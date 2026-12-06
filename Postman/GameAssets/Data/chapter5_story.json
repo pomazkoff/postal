@@ -52,7 +52,7 @@
     },
     {
       "takesSlot": true,
-      "art": "env_plain",
+      "art": "c5_item_nina",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -260,21 +260,6 @@
       },
       "text": "Сава\nЯ живая\nВ ту ночь я была у Зойки на Верхней, поэтому\nТима и Лида были на смене\nТёте Нине скажи сам, не письмом, слышишь, сам\nНас возят в Ольховку, школа №2, спортзал, по телевизору там всё время показывают наш Створ\nСказали, ваших тоже заберут на неделе\nЯ тебя жду\nКсюха\n\nЕсли Митькина мама не нашлась — тоже скажи. Я её не видела",
       "from": "Ксюха"
-    },
-    {
-      "takesSlot": false,
-      "art": "c5_item_nina",
-      "stick": "stick_plain",
-      "initial": "leftBehind",
-      "road": null,
-      "kind": "form",
-      "id": "item_nina",
-      "to": "Тиме",
-      "place": "Для стола",
-      "settlement": "okraina",
-      "senderSettlement": "svai",
-      "text": "«Тиме, до востребования, на Край». Закрыто ниткой.",
-      "from": "Нина"
     },
     {
       "takesSlot": false,

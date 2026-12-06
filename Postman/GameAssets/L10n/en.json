@@ -3025,12 +3025,6 @@
           "from": "no address",
           "text": "A grey envelope with no address. Sealed. A tag on a thread: “Do not open. Deliver to the Edge. A.L.”"
         },
-        "item_nina": {
-          "to": "To Tima",
-          "place": "For the table",
-          "from": "Nina",
-          "text": "“To Tima, poste restante, to the Edge.” Tied with thread."
-        },
         "item_list": {
           "to": "To the postman",
           "place": "For the table",

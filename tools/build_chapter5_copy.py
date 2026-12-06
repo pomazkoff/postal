@@ -69,7 +69,7 @@ BAG_ACT = {  # bag.act.5.<id>: RU, EN
  "l5": ("Пост, читается на месте", "The Post, read on the spot"),
  "l6": ("Пост, читается на месте", "The Post, read on the spot"),
  "ksenia": ("Край, читается на месте", "The Edge, read on the spot"),
- "item_nina": ("Письмо Нины", "Nina's letter"), "item_list": ("Список Веры", "Vera's list"),
+ "item_list": ("Список Веры", "Vera's list"),
  "item_pole": ("Шест Кузьмы", "Kuzma's pole"), "item_log": ("Журнал Мити", "Mitya's log"),
  "item_key": ("Ключ Агнии", "Agnia's key"),
  "find_insul": ("Изолятор", "Insulator"), "find_calendar": ("Календарь", "Calendar"),
@@ -138,7 +138,6 @@ EN_LORE = {"semyon_post": ("Semyon", ["On duty at the Post. A working name.", "H
 EN_ITEMS = {
  "envelope": dict(to="To the Edge", place="The bag's lining · open only at the Edge", **{"from": "no address"},
                   text="A grey envelope with no address. Sealed. A tag on a thread: “Do not open. Deliver to the Edge. A.L.”"),
- "item_nina": dict(to="To Tima", place="For the table", **{"from": "Nina"}, text="“To Tima, poste restante, to the Edge.” Tied with thread."),
  "item_list": dict(to="To the postman", place="For the table", **{"from": "Vera"}, text="Forty-one lines in drafting script. One hand."),
  "item_pole": dict(to="To the postman", place="For the table", **{"from": "Kuzma"}, text="A broken pole. The last notch: 86."),
  "item_log": dict(to="To the postman", place="For the table", **{"from": "Mitya"}, text="A squared notebook. Readings of 7.3, diagrams with arrows."),

@@ -169,7 +169,7 @@ def build_story():
         item(id="envelope", takesSlot=False, kind="form", road=None, to="На Край", place="Подкладка сумки · вскрыть только на Краю",
              settlement="okraina", sender="без адреса", senderSettlement="okraina",
              text="Серый конверт без адреса. Заклеен. Ярлык на нитке: «Не вскрывать. Доставить на Край. А.Л.»"),
-        item(id="l1", to="Тиме, до востребования", place="Окраина · нести до столба на Краю", settlement="okraina",
+        item(id="l1", art="c5_item_nina", to="Тиме, до востребования", place="Окраина · нести до столба на Краю", settlement="okraina",
              sender="Нина", senderSettlement="svai", reader=R("renv_closed", ["ТИМЕ, ДО ВОСТРЕБОВАНИЯ", "НА КРАЙ"]), text=t1),
         item(id="l2a", to="Почтальону", place="Дачи · читается на месте", settlement="dachi", sender="Вера", senderSettlement="nii",
              reader=R("renv_open", ["ПОЧТАЛЬОНУ"], "список сорока одного — отдельного арта нет, заглушка"), text=t2a),
@@ -186,9 +186,7 @@ def build_story():
         item(id="ksenia", takesSlot=False, road=None, to="Саве", place="Край · из конверта без адреса", settlement="kray",
              sender="Ксюха", senderSettlement="kray", reader=R("renv_open", ["САВЕ"]), text=tk),
         # five things for the table (not finds; they do not count)
-        # Письмо Нины на столе — это сам конверт l1 (часть B свяжет со статусом l1); на полке не лежит.
-        item(id="item_nina", takesSlot=False, kind="form", road=None, initial="leftBehind", to="Тиме", place="Для стола",
-             settlement="okraina", sender="Нина", senderSettlement="svai", text="«Тиме, до востребования, на Край». Закрыто ниткой."),
+        # Письмо Нины на столе — это сам конверт l1 (art c5_item_nina); отдельного предмета нет.
         form("item_list", "dachi", "Вера", "Сорок одна строка чертёжным шрифтом. Одним почерком.", road=None, place="Для стола"),
         form("item_pole", "veshki", "Кузьма", "Обломок шеста. Последняя зарубка: 86.", road=None, place="Для стола"),
         form("item_log", "kolyuchka", "Митя", "Тетрадь в клетку. Замеры 7,3, схемы со стрелочками.", road=None, place="Для стола"),
