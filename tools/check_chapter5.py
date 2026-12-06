@@ -97,6 +97,20 @@ for frag in ('(5, "l3"): return [Drop(event: "d_kolyuchka"', '(5, "l1"): return 
 eng = (ROOT / "Postman/App/ChapterEngine.swift").read_text(encoding="utf-8")
 if 'case "legacy"' not in eng or "event.manual == true" not in eng: fail("engine lacks legacy:/manual")
 
+# part B: finds total in the engine equals the story files; the Edge chain has no auto choice
+total = 0
+for n in range(1, 6):
+    st = json.loads((A / f"Data/chapter{n}_story.json").read_text(encoding="utf-8"))
+    total += sum(1 for i in st["items"] if re.match(r"(find_|note_|animal_)", i["id"]) or i["id"] == "frame")
+if f"static let totalFinds = {total}" not in eng: fail(f"engine totalFinds is not {total}")
+for eid in ("e_open", "e_table1", "e_table2", "e_final"):
+    if events.get(eid, {}).get("manual") is not True: fail(f"{eid} must be manual")
+fin = {o["id"]: o for o in events.get("e_final", {}).get("options", [])}
+if set(fin) != {"air", "free", "kray"} or fin["kray"].get("locked"): fail("three actions: air/free locked by reason, kray always")
+titles = events.get("s_titles", {}).get("lines", [])
+if len(titles) != 42 or [l["text"] for l in titles[:3]] != ["Тимофей.", "Лида.", "Галя."]: fail("titles: 41 names + last line")
+if "\n\n" not in next(o for o in events["e_nina"]["options"] if o["id"] == "open")["result"]: fail("e_nina open must show the letter")
+
 if errors:
     print(f"{len(errors)} chapter 5 check(s) failed:")
     for e in errors: print(" -", e)
