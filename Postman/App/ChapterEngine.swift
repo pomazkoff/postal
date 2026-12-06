@@ -115,7 +115,7 @@ final class ChapterEngine: ObservableObject {
     init(story: StoryConfig, store: ChapterStateStore = ChapterStateStore(),
          settlements: [(id: String, name: String, genitive: String, step: Int)] = [],
          settlementName: @escaping (String) -> String, gameStartDate: @escaping () -> Date?,
-         startStep: Int = 0, newFileAnchor: Int? = nil) {
+         startStep: Int = 0, newFileAnchor: Int? = nil, anchorPending: Bool = false) {
         self.story = story
         self.store = store
         self.settlementName = settlementName
@@ -140,8 +140,12 @@ final class ChapterEngine: ObservableObject {
         let existed = store.load() != nil
         var loaded = store.load() ?? ChapterState()
         var anchorChanged = false
-        if loaded.anchorTotalSteps == nil {
-            loaded.anchorTotalSteps = existed ? startStep : (newFileAnchor ?? startStep)
+        if loaded.anchorTotalSteps == nil, loaded.anchorPending != true {
+            if !existed && anchorPending {
+                loaded.anchorPending = true
+            } else {
+                loaded.anchorTotalSteps = existed ? startStep : (newFileAnchor ?? startStep)
+            }
             anchorChanged = true
         }
         for item in story.items where loaded.items[item.id] == nil {
@@ -1024,6 +1028,14 @@ final class ChapterEngine: ObservableObject {
     func resetStory() {
         resetToChapterStart(anchor: 0)
         liveViewing = false
+    }
+
+    /// Якорь отложен до загрузки шагов: ставим его по первому настоящему total.
+    func settlePendingAnchor(total: Int) {
+        guard state.anchorPending == true else { return }
+        state.anchorTotalSteps = max(0, total)
+        state.anchorPending = nil
+        commit()
     }
 
     /// Только эта глава: новый якорь = текущий total, сюжет и выборы с нуля.

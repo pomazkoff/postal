@@ -300,7 +300,9 @@ final class GameModel: ObservableObject {
         if progress.forceChapterIndex == chapterIndex, let base = progress.forceChapterBaseSteps {
             return max(0, min(chapter.lengthSteps, total - base))
         }
-        let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
+        // Якорь ещё ждёт загрузки шагов — глава пока на нуле.
+        let anchor = engine.state.anchorPending == true
+            ? total : ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
         return max(0, min(chapter.lengthSteps, total - anchor))
     }
 

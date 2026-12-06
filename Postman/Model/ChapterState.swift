@@ -39,6 +39,8 @@ struct ChapterState: Codable {
     /// Шаги «всего» на момент открытия главы. Локальный прогресс = total − якорь.
     /// Нет ключа в старом сейве — при чтении подставляется startStep мировой ленты.
     var anchorTotalSteps: Int? = nil
+    /// Глава открыта до загрузки шагов (hasLoaded = false): якорь ставится после загрузки, не 0.
+    var anchorPending: Bool? = nil
     var sortingDone = false
     var items: [String: ItemStatus] = [:]
     var opened: Set<String> = []
@@ -125,23 +127,11 @@ enum ChapterAnchor {
         max(0, min(length, max(0, total) - anchor))
     }
 
-    /// Предыдущая глава уже была окончена в прошлом сеансе (ждали следующую), а не только что дошли.
-    static func previousAlreadyFinished(finished: Bool, lastSeenSteps: Int?, length: Int) -> Bool {
-        if finished { return true }
-        if let seen = lastSeenSteps, seen >= length { return true }
-        return false
-    }
-
     /// Первое создание состояния.
     /// Глава 1: якорь 0 — «всего» уже от gameStartDate.
-    /// Если предыдущую уже закончили раньше: якорь = текущий total, без шагов за ожидание.
-    /// Если только что дошли и чуть перешагнули: якорь = prevAnchor + prevLength, лишнее переносится.
-    static func firstOpenAnchor(chapterIndex: Int, total: Int,
-                                previousAlreadyFinished: Bool,
-                                previousAnchor: Int?, previousLength: Int) -> Int {
+    /// Любая следующая глава начинается с нуля: якорь = текущий total. Перебег прошлой главы не переносится.
+    static func firstOpenAnchor(chapterIndex: Int, total: Int) -> Int {
         if chapterIndex <= 0 { return 0 }
-        if previousAlreadyFinished { return max(0, total) }
-        if let prev = previousAnchor { return prev + previousLength }
         return max(0, total)
     }
 

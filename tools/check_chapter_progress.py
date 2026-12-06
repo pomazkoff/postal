@@ -73,13 +73,10 @@ def resolve(total, forced=None, chapters=None, opened='migrated'):
     return idx
 
 
-def first_open_anchor(chapter_index, total, previous_already_finished, previous_anchor, previous_length):
+def first_open_anchor(chapter_index, total):
+    # Mirror of ChapterAnchor.firstOpenAnchor: a new chapter starts from zero, no carry-over.
     if chapter_index <= 0:
         return 0
-    if previous_already_finished:
-        return max(0, total)
-    if previous_anchor is not None:
-        return previous_anchor + previous_length
     return max(0, total)
 
 
@@ -234,17 +231,21 @@ class ChapterProgressTests(unittest.TestCase):
         for src in (CORE, MODEL):
             self.assertEqual(extracted_steps(src, 90000, 3, anchor=75000), 15000)
 
-    def test_first_open_anchor_carry_vs_wait(self):
+    def test_first_open_anchor_starts_from_zero(self):
         # Chapter 1 always starts at 0 (total already counts from gameStartDate).
-        self.assertEqual(first_open_anchor(0, 4000, True, None, 0), 0)
-        # Waited at the end of the previous chapter: no leftover steps.
-        self.assertEqual(first_open_anchor(3, 110000, True, 45000, 30000), 110000)
-        # Just crossed the boundary: leftover carries.
-        self.assertEqual(first_open_anchor(3, 77000, False, 45000, 30000), 75000)
+        self.assertEqual(first_open_anchor(0, 4000), 0)
+        # Any later chapter starts at the current total — waited or just crossed, nothing carries.
+        self.assertEqual(first_open_anchor(3, 110000), 110000)
+        self.assertEqual(first_open_anchor(3, 77000), 77000)
         src = (ROOT / 'Postman/Model/ChapterState.swift').read_text()
-        self.assertIn('static func firstOpenAnchor', src)
-        self.assertIn('previousAlreadyFinished', src)
+        self.assertIn('static func firstOpenAnchor(chapterIndex: Int, total: Int) -> Int', src)
+        self.assertNotIn('previousAlreadyFinished', src)
+        self.assertNotIn('previousAlreadyFinished', CORE)
         self.assertIn('anchorTotalSteps', src)
+        # Not loaded yet: no anchor 0 for ch.2+, it is settled after load.
+        make = body(CORE, 'private static func makeEngine(')
+        self.assertIn('let anchorPending = !existed && chapterIndex > 0 && total == nil', make)
+        self.assertIn('engine.settlePendingAnchor(total: total)', body(CORE, 'func syncEngine(total: Int)'))
 
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')

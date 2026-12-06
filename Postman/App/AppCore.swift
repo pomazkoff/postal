@@ -90,7 +90,9 @@ final class AppCore {
         if progress.forceChapterIndex == chapterIndex, let base = progress.forceChapterBaseSteps {
             return max(0, min(chapter.lengthSteps, total - base))
         }
-        let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
+        // Якорь ещё ждёт загрузки шагов — глава пока на нуле.
+        let anchor = engine.state.anchorPending == true
+            ? total : ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
         return max(0, min(chapter.lengthSteps, total - anchor))
     }
 
@@ -98,7 +100,8 @@ final class AppCore {
     static func resolveChapterIndex(world: WorldConfig, progress: ProgressStore, totalSteps: Int) -> Int {
         var anchors: [Int?] = []
         for c in world.chapters {
-            if let saved = ChapterStateStore(fileName: "chapter\(c.id)_state.json").load() {
+            if let saved = ChapterStateStore(fileName: "chapter\(c.id)_state.json").load(),
+               saved.anchorPending != true {
                 anchors.append(ChapterAnchor.resolved(saved.anchorTotalSteps, startStep: c.startStep))
             } else {
                 anchors.append(nil)
@@ -118,32 +121,13 @@ final class AppCore {
         let store = ChapterStateStore(fileName: "chapter\(chapter.id)_state.json")
         let existed = store.load() != nil
         let newAnchor: Int?
-        if existed {
+        // Шаги ещё не загружены (total == nil) — у главы 2+ якорь ставится после загрузки
+        // (syncEngine → settlePendingAnchor), а не 0: иначе вся глава засчиталась бы сразу.
+        let anchorPending = !existed && chapterIndex > 0 && total == nil
+        if existed || anchorPending {
             newAnchor = nil
-        } else if chapterIndex == 0 || total == nil {
-            newAnchor = 0
         } else {
-            var prevFinished = true
-            var prevAnchor: Int? = nil
-            var prevLength = 0
-            if chapterIndex > 0 {
-                let prev = world.chapters[chapterIndex - 1]
-                prevLength = prev.lengthSteps
-                if let saved = ChapterStateStore(fileName: "chapter\(prev.id)_state.json").load() {
-                    prevFinished = ChapterAnchor.previousAlreadyFinished(
-                        finished: saved.finished, lastSeenSteps: saved.lastSeenSteps, length: prev.lengthSteps)
-                    prevAnchor = ChapterAnchor.resolved(saved.anchorTotalSteps, startStep: prev.startStep)
-                } else {
-                    prevFinished = false
-                    prevAnchor = prev.startStep
-                }
-            }
-            newAnchor = ChapterAnchor.firstOpenAnchor(
-                chapterIndex: chapterIndex,
-                total: total ?? 0,
-                previousAlreadyFinished: prevFinished,
-                previousAnchor: prevAnchor,
-                previousLength: prevLength)
+            newAnchor = ChapterAnchor.firstOpenAnchor(chapterIndex: chapterIndex, total: total ?? 0)
         }
         return ChapterEngine(
             story: story,
@@ -152,7 +136,8 @@ final class AppCore {
             settlementName: { id in chapter.settlements.first { $0.id == id }?.name ?? id },
             gameStartDate: { progress.gameStartDate },
             startStep: chapter.startStep,
-            newFileAnchor: newAnchor)
+            newFileAnchor: newAnchor,
+            anchorPending: anchorPending)
     }
 
     /// Перечитать мир и сюжет на выбранном языке. Файл сейва тот же: сделанные события
@@ -206,6 +191,7 @@ final class AppCore {
     /// Догнать сюжет до текущих шагов (идемпотентно). Следующая глава — когда текущая окончена, не по startStep.
     func syncEngine(total: Int) {
         guard steps.hasLoaded, progress.onboardingDone else { return }
+        engine.settlePendingAnchor(total: total)
         engine.promptsOnScreen = UIApplication.shared.applicationState == .active
         let idx = Self.resolveChapterIndex(world: world, progress: progress, totalSteps: total)
         if progress.forceChapterIndex == nil, idx > chapterIndex {
