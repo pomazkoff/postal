@@ -37,7 +37,7 @@
   "items": [
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_envelope",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": null,
@@ -263,7 +263,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_item_nina",
       "stick": "stick_plain",
       "initial": "leftBehind",
       "road": null,
@@ -278,7 +278,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_item_list",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": null,
@@ -293,7 +293,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_item_pole",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": null,
@@ -308,7 +308,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_item_log",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": null,
@@ -323,7 +323,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_item_key",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": null,
@@ -338,7 +338,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_insul",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -353,7 +353,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_calendar",
       "stick": "stick_plain",
       "initial": "leftBehind",
       "road": null,
@@ -368,7 +368,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_ribbon",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -383,7 +383,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_lid",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -398,7 +398,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_tv",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -413,7 +413,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_find_log",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",
@@ -428,7 +428,7 @@
     },
     {
       "takesSlot": false,
-      "art": "env_plain",
+      "art": "c5_note_duty",
       "stick": "stick_plain",
       "initial": "onRoad",
       "road": "road_envstake",

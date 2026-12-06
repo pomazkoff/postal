@@ -64,6 +64,11 @@ canon = (ROOT / "docs/canon/letters-ch5.md").read_text(encoding="utf-8")
 for lid in ("l1", "l2a", "l2b", "l3", "l4", "l5", "l6", "ksenia"):
     first = items[lid]["text"].split("\n")[0]
     if first not in canon: fail(f"letter {lid} is not verbatim from the canon")
+ui = json.loads((A / "UI/ui_ch1.json").read_text(encoding="utf-8"))["art"]
+for i, it in items.items():
+    if (re.match(r"(find_|note_|item_)", i) or i == "envelope"):
+        if it["art"] == "env_plain" or it["art"] not in ui or not (A / f"{ui[it['art']]['image']}.png").exists():
+            fail(f"bag art for {i} is a stub or missing: {it['art']}")
 finds = [i for i in items if re.match(r"(find_|note_)", i)]
 if len(finds) != 7: fail(f"chapter 5 has 7 finds, got {len(finds)}")
 

@@ -202,6 +202,9 @@ def build_story():
     ]
     for it in items:
         if it["id"] == "find_calendar": it["initial"] = "leftBehind"   # выдаётся ответом «Зайти в дом»
+    import build_chapter5_ui_art as UA   # свой арт в сумке: UI/ch5/c5_<id> (вместо env_plain)
+    for it in items:
+        if it["id"] in UA.ART: it["art"] = f"c5_{it['id']}"
 
     duty = "Дежурный"
     events = [
