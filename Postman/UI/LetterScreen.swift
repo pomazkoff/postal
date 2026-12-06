@@ -228,7 +228,8 @@ struct LetterScreen: View {
     private func bagButton(_ m: FrameMapper) -> some View {
         let e = UIArt.entry("btn_bag")
         let b = e.body
-        let center = CGPoint(x: 905, y: 2420 - b.height / 2)
+        let bottom = m.arrowBottom(preferred: 2420)
+        let center = CGPoint(x: 905, y: bottom - b.height / 2)
         return Button(action: onClose) {
             ArtView(name: "btn_bag", k: m.scale) { e, f in
                 Text(L10n.text("letter.bag"))

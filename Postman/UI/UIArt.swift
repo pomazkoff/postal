@@ -235,10 +235,8 @@ struct ArrowButton: View {
     var body: some View {
         let e = UIArt.entry("arrow")
         let b = e.body
-        // Не уезжаем под home indicator и нижнюю обрезку aspectFill (iPhone SE: видимо до ~2307).
-        let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
-        let clampedBottom = min(bottom, 2532 - safeDesign - 16)
-        // Правый нижний угол предмета (без тени) — в (right, bottom) кадра.
+        // Правый нижний угол предмета (без тени) — в видимой полосе кадра, не только над safe area.
+        let clampedBottom = m.arrowBottom(preferred: bottom)
         let center = CGPoint(x: CGFloat(right) - b.width / 2, y: CGFloat(clampedBottom) - b.height / 2)
         Button(action: action) {
             ArtView(name: "arrow", k: m.scale, flipX: flip) { e, f in

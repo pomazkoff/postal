@@ -386,8 +386,7 @@ struct JourneyCardView: View {
 
     var body: some View {
         FrameScreen(dim: 0.58) { m in
-            let safeDesign = ScreenInsets.bottom / max(m.scale, 0.01)
-            let arrowBottom = min(2460, 2532 - safeDesign - 16)
+            let arrowBottom = m.arrowBottom(preferred: 2460)
             ZStack {
                 Image(uiImage: HUDImages.image("UI/map/postman"))
                     .resizable()

@@ -106,6 +106,15 @@ struct FrameMapper {
 
     func length(_ v: Double) -> CGFloat { CGFloat(v) * scale }
 
+    /// Низ стрелки или кнопки на кадре: видимая полоса после aspectFill и домашний индикатор.
+    /// На SE inset = 0, но кадр обрезан по низу (~2306), поэтому одного safe area мало.
+    func arrowBottom(preferred: Double) -> Double {
+        let band = FrameEdges.visibleY(viewHeight: size.height, originY: origin.y, scale: scale)
+        let safeDesign = ScreenInsets.bottom / max(scale, 0.01)
+        return Double(FrameEdges.arrowBottom(visibleBottom: band.bottom, safeDesign: safeDesign,
+                                             preferred: CGFloat(preferred)))
+    }
+
     /// Центр прямоугольника макета (для .position).
     func center(x: Double, y: Double, width: Double, height: Double) -> CGPoint {
         point(x + width / 2, y + height / 2)

@@ -173,6 +173,30 @@ if arrow_bottom(2532, 102, 2470) >= 2470:
 if arrow_bottom(2306, 0, 2470) > 2306 - 16:
     fail("a short phone must keep close inside the visible frame")
 
+# ArrowButton and letter bag button must use the aspectFill visible band, not only safe area
+# (SE inset is 0, visible bottom ≈ 2306).
+uiart = (ROOT / "Postman/UI/UIArt.swift").read_text(encoding="utf-8")
+layout = (ROOT / "Postman/UI/HUDLayout.swift").read_text(encoding="utf-8")
+letter = (ROOT / "Postman/UI/LetterScreen.swift").read_text(encoding="utf-8")
+if "m.arrowBottom(preferred:" not in uiart.split("struct ArrowButton", 1)[1].split("struct PressStyle", 1)[0]:
+    fail("ArrowButton still clamps only by safe area, so the bag arrow is clipped on SE")
+if "func arrowBottom(preferred:" not in layout or "FrameEdges.visibleY" not in layout.split("func arrowBottom(preferred:", 1)[1][:500]:
+    fail("FrameMapper.arrowBottom must use the aspectFill visible band")
+if "m.arrowBottom(preferred: 2420)" not in letter:
+    fail("the letter bag button is still pinned to 2420 and clipped on SE")
+# SE 2/3: 375×667, aspectFill of 1170×2532 → visible bottom ≈ 2306.6
+se = type("M", (), {})()
+# replicate FrameMapper
+w,h,fw,fh=375,667,1170,2532
+scale=max(w/fw,h/fh)
+oy=(h-fh*scale)/2
+top=max(0,-oy/scale)
+bottom=min(fh,(h-oy)/scale)
+if not (2300 < bottom < 2315):
+    fail(f"SE visible bottom expected ~2306, got {bottom}")
+if arrow_bottom(bottom, 0, 2460) > bottom - 16:
+    fail("SE must lift the «В сумку» arrow into the visible frame")
+
 def opening(ids, seen, ever_opened):
     if not ever_opened:
         return ("top", None)
