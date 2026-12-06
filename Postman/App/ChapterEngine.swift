@@ -329,11 +329,15 @@ final class ChapterEngine: ObservableObject {
         return earlier + here
     }
 
-    /// Пороги по третям от фактического числа (26): 0–8 мало, 9–17 средне, 18–26 много.
+    /// Пороги по реальному разбросу: обязательных находок 19, по выборам добавляется 0–7 (19–26).
+    /// 19–21 мало (минимальный проход), 22–23 средне, 24–26 много. Расчёт — tools/check_chapter5.py.
     /// Два вскрытых секретных письма — на ступень ниже.
+    static let findTierLowMax = 21
+    static let findTierMidMax = 23
+
     var findTier: String {
-        let third = Double(Self.totalFinds) / 3
-        var level = Double(findCount) < third ? 0 : (Double(findCount) < third * 2 ? 1 : 2)
+        let n = findCount
+        var level = n <= Self.findTierLowMax ? 0 : (n <= Self.findTierMidMax ? 1 : 2)
         if legacy.contains("secrets2") { level = max(0, level - 1) }
         return ["low", "mid", "high"][level]
     }

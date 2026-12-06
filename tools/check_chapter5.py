@@ -119,8 +119,37 @@ titles = events.get("s_titles", {}).get("lines", [])
 if len(titles) != 42 or [l["text"] for l in titles[:3]] != ["Тимофей.", "Лида.", "Галя."]: fail("titles: 41 names + last line")
 if "\n\n" not in next(o for o in events["e_nina"]["options"] if o["id"] == "open")["result"]: fail("e_nina open must show the letter")
 
+# Счёт находок: реальный разброс по всем выборам гл.1–5 (подбор на дороге всегда удаётся,
+# leftBehind без подбора берётся только эффектом выбора). Три ступени должны достигаться.
+import itertools, collections
+def _isf(i): return re.match(r"(find_|note_|animal_)", i) or i == "frame"
+_stories = {n: json.loads((A / f"Data/chapter{n}_story.json").read_text(encoding="utf-8")) for n in range(1, 6)}
+_choices = [(n, e["id"], [o["id"] for o in e["options"]]) for n, st in _stories.items() for e in st["events"]
+            if e["type"] == "choice" and any(_isf(ef.get("item", "")) for o in e.get("options", []) for ef in (o.get("effects") or []))]
+def _count(n, picks):
+    st = _stories[n]; status = {i["id"]: i.get("initial") for i in st["items"] if _isf(i["id"])}
+    for e in sorted(st["events"], key=lambda e: e["step"]):
+        if e["type"] == "pickup" and status.get(e.get("item")) in ("onRoad", "leftBehind"): status[e["item"]] = "inBag"
+        if e["type"] == "choice" and e["id"] in picks:
+            for o in e["options"]:
+                if o["id"] == picks[e["id"]]:
+                    for ef in o.get("effects") or []:
+                        if ef.get("item") in status: status[ef["item"]] = ef["status"]
+    return sum(1 for v in status.values() if v in ("inBag", "inPocket", "delivered"))
+FIND_DIST = collections.Counter()
+for combo in itertools.product(*[c[2] for c in _choices]):
+    picks = collections.defaultdict(dict)
+    for (n, eid, _), o in zip(_choices, combo): picks[n][eid] = o
+    FIND_DIST[sum(_count(n, picks[n]) for n in range(1, 6))] += 1
+_low = int(re.search(r"static let findTierLowMax = (\d+)", eng).group(1))
+_mid = int(re.search(r"static let findTierMidMax = (\d+)", eng).group(1))
+_lo, _hi = min(FIND_DIST), max(FIND_DIST)
+if not (_lo <= _low < _mid < _hi): fail(f"find tiers {_low}/{_mid} vs range {_lo}..{_hi}")
+if not any(_low < k <= _mid for k in FIND_DIST): fail("find tier mid unreachable")
+
 if errors:
     print(f"{len(errors)} chapter 5 check(s) failed:")
     for e in errors: print(" -", e)
     sys.exit(1)
+print(f"finds {_lo}..{_hi}, tiers ≤{_low} / ≤{_mid} / more: " + ", ".join(f"{k}:{v}" for k, v in sorted(FIND_DIST.items())))
 print("chapter 5 checks ok (world 165000, 9 places, 38 taps, story, EN, map sheet, engine hooks)")
