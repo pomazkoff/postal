@@ -290,8 +290,8 @@ final class GameModel: ObservableObject {
         return world.chapters[idx]
     }
 
-    /// Всего шагов в игре с учётом лимита 150 000.
-    var gameSteps: Int { min(steps.totalSteps, world.game.totalSteps) }
+    /// Всего шагов для часов в HUD — настоящий счётчик, без потолка мира (иначе встаёт раньше конца гл.5).
+    var gameSteps: Int { steps.totalSteps }
 
     /// Пройдено в рамках текущей главы.
     var chapterSteps: Int { chapterSteps(total: steps.totalSteps) }
