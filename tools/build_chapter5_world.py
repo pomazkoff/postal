@@ -93,7 +93,12 @@ def build_underground():
 # Region taps on the place art: (place, centre x, centre y from the top, width, height) as fractions.
 TAP_REGION = {"dachi_fencebox": ("dachi", 0.47, 0.83, 0.22, 0.12), "veshki_stake": ("veshki", 0.83, 0.72, 0.14, 0.30),
               "kolyuchka_hole": ("kolyuchka", 0.62, 0.70, 0.22, 0.25), "pole_wind": ("pole", 0.5, 0.75, 0.6, 0.35),
-              "greben_wind": ("greben", 0.55, 0.55, 0.5, 0.3)}
+              "greben_wind": ("greben", 0.55, 0.55, 0.5, 0.3),
+              # Край: столб, шлагбаум и три мешка нарисованы в самом месте — тап по ним, а не спрайт после места.
+              "kray_pole": ("kray", 0.07, 0.45, 0.11, 0.85), "kray_barrier": ("kray", 0.62, 0.68, 0.42, 0.12),
+              "kray_sacks": ("kray", 0.40, 0.81, 0.42, 0.18)}
+# Спрайт-тапы, у которых своё место на дороге (котелок висит у столба до Края: p_kettle 43500).
+TAP_STEP = {"kray_kettle": 43500}
 
 def taps(anchors, ambient, src):
     out, by_place = [], {}
@@ -113,7 +118,7 @@ def taps(anchors, ambient, src):
                 d.update(step=p["step"], dx=round(p["dx"] + cx * w, 1), sprite=f"Chapter5/{p['image']}",
                          height=round(rh * h, 1), width=round(rw * w, 1),
                          sink=round(p["sink"] - (1 - cy - rh / 2) * h, 1), z=12, draw=False, at=[0.5, 0.5])
-            elif t.get("target"):
+            elif t.get("target") and t["target"].startswith("ambient/"):
                 name = t["target"]
                 cands = [a for a in ambient if a["image"] == name]
                 p = min(cands, key=lambda a: abs(a["step"] - t["step"]))
@@ -123,7 +128,10 @@ def taps(anchors, ambient, src):
             else:
                 spr = t["sprite"].replace("Chapter5/", "")
                 pw, ph = size(spr)
-                step = int(free); free += (pw + 120) / PPS
+                if tid in TAP_STEP:
+                    step = TAP_STEP[tid]
+                else:
+                    step = int(free); free += (pw + 120) / PPS
                 d.update(step=step, dx=0.0, sprite=f"Chapter5/{spr}", height=float(ph), z=14, draw=True, sink=34)
                 if t["react"] in ("steam", "flash", "dust"):
                     d["at"] = [0.5, 0.6]

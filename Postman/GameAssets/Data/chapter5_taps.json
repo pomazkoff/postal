@@ -454,44 +454,55 @@
   {
     "id": "kray_pole",
     "react": "squash",
-    "step": 44932,
-    "dx": 0.0,
-    "sprite": "Chapter5/taps/tap_kray_pole",
-    "height": 360.0,
-    "z": 14,
-    "draw": true,
-    "sink": 34
+    "step": 44300,
+    "dx": -500.9,
+    "sprite": "Chapter5/places/place_kray_main",
+    "height": 989.4,
+    "width": 127.4,
+    "sink": -105.5,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
   },
   {
     "id": "kray_barrier",
     "react": "dust",
-    "step": 45150,
-    "dx": 0.0,
-    "sprite": "Chapter5/taps/tap_kray_barrier",
-    "height": 133.0,
-    "z": 14,
-    "draw": true,
-    "sink": 34,
+    "step": 44300,
+    "dx": 136.0,
+    "sprite": "Chapter5/places/place_kray_main",
+    "height": 139.7,
+    "width": 486.4,
+    "sink": -262.6,
+    "z": 12,
+    "draw": false,
     "at": [
       0.5,
-      0.6
+      0.5
     ]
   },
   {
     "id": "kray_sacks",
     "react": "squash",
-    "step": 45560,
-    "dx": 0.0,
-    "sprite": "Chapter5/taps/tap_kray_sacks",
-    "height": 272.0,
-    "z": 14,
-    "draw": true,
-    "sink": 34
+    "step": 44300,
+    "dx": -118.8,
+    "sprite": "Chapter5/places/place_kray_main",
+    "height": 209.5,
+    "width": 486.4,
+    "sink": -76.4,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
   },
   {
     "id": "kray_kettle",
     "react": "steam",
-    "step": 45970,
+    "step": 43500,
     "dx": 0.0,
     "sprite": "Chapter5/taps/tap_kray_kettle",
     "height": 360.0,

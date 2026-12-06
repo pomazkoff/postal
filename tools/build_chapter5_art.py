@@ -88,7 +88,9 @@ CLEAR = {"okraina": [(0, 0, 470, 1040), (0, 0, 70, 1500)],
          "veshki": [(0, 0, 1170, 1050)],
          "stolby": [(930, 0, 1170, 760)],
          "post": [(360, 0, 1170, 1090)],
-         "greben": [(1080, 0, 1170, 900)]}
+         "greben": [(1080, 0, 1170, 900)],
+         # kray: hanging sky remnant over the pole top (left column)
+         "kray": [(0, 0, 130, 600)]}
 HAZE = {"dachi": 1320}
 
 def cut_places(strip, obj, meta):
