@@ -117,6 +117,9 @@ def build_story():
         item(id="ksenia", takesSlot=False, road=None, to="Саве", place="Край · из конверта без адреса", settlement="kray",
              sender="Ксюха", senderSettlement="kray", reader=R("renv_open", ["САВЕ"]), text=tk),
         # five things for the table (not finds; they do not count)
+        # Письмо Нины на столе — это сам конверт l1 (часть B свяжет со статусом l1); на полке не лежит.
+        item(id="item_nina", takesSlot=False, kind="form", road=None, initial="leftBehind", to="Тиме", place="Для стола",
+             settlement="okraina", sender="Нина", senderSettlement="svai", text="«Тиме, до востребования, на Край». Закрыто ниткой."),
         form("item_list", "dachi", "Вера", "Сорок одна строка чертёжным шрифтом. Одним почерком.", road=None, place="Для стола"),
         form("item_pole", "veshki", "Кузьма", "Обломок шеста. Последняя зарубка: 86.", road=None, place="Для стола"),
         form("item_log", "kolyuchka", "Митя", "Тетрадь в клетку. Замеры 7,3, схемы со стрелочками.", road=None, place="Для стола"),
@@ -131,7 +134,7 @@ def build_story():
         form("note_duty", "post", "Семён", "Не курить у шлагбаума. С."),
     ]
     for it in items:
-        if it["id"] in ("find_calendar",): it["initial"] = "onRoad"
+        if it["id"] == "find_calendar": it["initial"] = "leftBehind"   # выдаётся ответом «Зайти в дом»
 
     duty = "Дежурный"
     events = [
@@ -180,17 +183,19 @@ def build_story():
                {"id": "path", "label": "Идти по тропе", "result": "Обход выходит на то же место. Дыра остаётся дырой.", "flags": ["fence_path"]}],
            push=[L("В заборе дыра. Пролезешь?")]),
         ev("p_lid", 26500, "pickup", "kolyuchka", item="find_lid", title="Крышка термоса",
-           lines=[L("У забора крышка от термоса. Марка не наша. Вчера была тёплая.")], push=[L("Колючка. Чужая крышка.")]),
+           lines=[L("У забора крышка от термоса. Марка не наша, надпись другим шрифтом.")], push=[L("Колючка. Чужая крышка.")]),
         ev("p_tv", 31000, "pickup", "kolyuchka", item="find_tv", title="Телепрограмма",
            lines=[L("Ветер принёс телепрограмму на неделю. Обычные передачи, одна за другой.")], push=[L("Поле. Телепрограмма.")]),
-        ev("s_road", 35000, "scene", "kolyuchka", title="Дорога", text="Вдалеке слышна дорога. Машина. Потом тихо.",
+        ev("s_car", 35000, "scene", "kolyuchka", title="Дорога", text="Вдалеке слышна дорога. Машина. Потом тихо.",
            push=[L("Поле. Вдалеке машина.")]),
         ev("s_duty", 36200, "scene", "post", resident="semyon_post", title="Дежурный",
-           lines=[L("Стоять. Шучу, стоять можно. Документов у нас никто не спрашивает.", duty),
+           lines=[L("У будки мужчина в куртке и шапке. Рядом пёс. На ящике транзистор и термос."),
+                  L("Стоять. Шучу, стоять можно. Документов у нас никто не спрашивает.", duty),
                   L("Чай? Термос не мой. Женщина оставила, сказала тебе. Налить?", duty),
                   L("Шлагбаум не открывается. Ни туда, ни сюда. Велели держать, держу. Вопросов не задавал.", duty),
                   L("Транзистор шипит и вдруг говорит человеческим голосом: «На завтра дождь»."),
-                  L("Журнал смотреть будешь? Из вашей Долины одна бумага: двести четырнадцать подписей, одна красивее другой.", duty)],
+                  L("Слышал? Дождь. А вы тут сидите.", duty),
+                  L("Журнал смотреть будешь? Ничего интересного. Из вашей Долины одна бумага: двести четырнадцать подписей, одна красивее другой.", duty)],
            push=[L("Пост. Дежурный, термос, транзистор.")]),
         ev("p_l5", 36250, "pickup", "post", item="l5", title="Четыре имени",
            lines=[L("В ящике поста телеграфная лента, подклеена к листу. Пимен. Читается здесь.")], push=[L("Пост. Лента Пимена.")]),
@@ -218,16 +223,16 @@ def build_story():
         ev("s_ridge", 42500, "scene", "post", title="Оглядка",
            lines=[L("Почтальон оборачивается. Отсюда видно всё: Долину, Горы, Болота, Створ внизу. Дорога тонкая, как нитка на карте."),
                   L("Озера отсюда не видно. Далеко.")], push=[L("Гребень. Видно всю дорогу.")]),
-        ev("s_kettle", 43500, "scene", "kray", title="Котелок", text="На крючке у столба котелок. Тёплый.", push=[L("Гребень. Котелок ещё тёплый.")]),
+        ev("p_kettle", 43500, "scene", "kray", title="Котелок", lines=[L("На крючке у столба котелок. Тёплый.")], push=[L("Гребень. Котелок ещё тёплый.")]),
         ev("s_agnia_kray", 44000, "scene", "kray", resident="agnia_kray", title="У столба",
            lines=[L("У столба на трёх мешках сидит Агния. Вязаная кофта, фиолетовый карандаш за ухом."),
                   L("Уважаемый почтальон. Дошли. Поешь сначала, потом читай. Задержанное при мне. Теперь выемка здесь.", "Агния"),
                   L("Ярлык мой, правило отделения. Не приказ. Вскрывать вам.", "Агния"),
-                  L("Ключ берите. Мне он больше не нужен.", "Агния", "legacy:believe_key"),
+                  L("Агния снимает с шнурка ключ: «Ключ берите. Мне он больше не нужен».", "", "legacy:believe_key"),
                   L("Агния хлопает по карману: «Ключ при мне».", "", "!legacy:believe_key")],
            push=[L("Край. Агния у столба, три мешка.")]),
         ev("p_key", 44010, "pickup", "kray", item="item_key", requires="legacy:believe_key", title="Ключ Агнии",
-           lines=[L("Агния снимает с шнурка ключ. От мешков.")], push=[L("Край. Ключ Агнии.")]),
+           lines=[L("Ключ на шнурке. От мешков.")], push=[L("Край. Ключ Агнии.")]),
         ev("e_open", 44300, "choice", "kray", title="Конверт", text="Серый конверт без адреса. Ярлык на нитке. Дальше нести некуда.",
            default="open", manual=True, options=[
                {"id": "open", "label": "Вскрыть конверт", "result": "Нитка рвётся легко. Внутри лист в клетку.", "flags": ["envelope_opened"],
@@ -270,7 +275,7 @@ def build_story():
     }
     (DATA / "chapter5_story.json").write_text(json.dumps(story, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     p = DATA / "chapter4_story.json"
-    s4 = json.loads(p.read_text(encoding="utf-8")); s4["nextChapter"] = "Глава 5 · Край карты"
+    s4 = json.loads(p.read_text(encoding="utf-8")); s4["nextChapter"] = "Глава 5 «Край карты»"
     p.write_text(json.dumps(s4, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("chapter5_story.json:", len(items), "items,", len(events), "events")
     return story

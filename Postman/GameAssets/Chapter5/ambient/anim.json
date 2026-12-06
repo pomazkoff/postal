@@ -1,0 +1,184 @@
+{
+ "cat_dachi": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   153,
+   154
+  ],
+  "groundY": 140,
+  "fullSize": [
+   125,
+   110
+  ]
+ },
+ "cat_okraina": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   124,
+   164
+  ],
+  "groundY": 150,
+  "fullSize": [
+   96,
+   120
+  ]
+ },
+ "crow": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   121,
+   139
+  ],
+  "groundY": 125,
+  "fullSize": [
+   93,
+   95
+  ]
+ },
+ "crow_fly": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   162,
+   154
+  ],
+  "groundY": 140,
+  "fullSize": [
+   134,
+   110
+  ]
+ },
+ "dog_post": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   278,
+   234
+  ],
+  "groundY": 220,
+  "fullSize": [
+   250,
+   190
+  ]
+ },
+ "fox": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   262,
+   174
+  ],
+  "groundY": 160,
+  "fullSize": [
+   234,
+   130
+  ]
+ },
+ "hare_pole": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   90,
+   164
+  ],
+  "groundY": 150,
+  "fullSize": [
+   62,
+   120
+  ]
+ },
+ "hedgehog_veshki": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   118,
+   104
+  ],
+  "groundY": 90,
+  "fullSize": [
+   90,
+   60
+  ]
+ },
+ "hen_brown": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   127,
+   144
+  ],
+  "groundY": 130,
+  "fullSize": [
+   99,
+   100
+  ]
+ },
+ "hen_white": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   127,
+   144
+  ],
+  "groundY": 130,
+  "fullSize": [
+   99,
+   100
+  ]
+ },
+ "lizard": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   194,
+   89
+  ],
+  "groundY": 75,
+  "fullSize": [
+   166,
+   45
+  ]
+ },
+ "magpie": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   164,
+   134
+  ],
+  "groundY": 120,
+  "fullSize": [
+   136,
+   90
+  ]
+ },
+ "raven": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   155,
+   164
+  ],
+  "groundY": 150,
+  "fullSize": [
+   127,
+   120
+  ]
+ },
+ "sparrow": {
+  "frames": 24,
+  "fps": 12,
+  "frameSize": [
+   91,
+   94
+  ],
+  "groundY": 80,
+  "fullSize": [
+   63,
+   50
+  ]
+ }
+}

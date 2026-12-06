@@ -86,8 +86,8 @@ if "скоро" in ch3_story["nextChapter"]:
     fail("chapter 3 still says chapter 4 is only coming")
 if "Город молчания" in ch3_story["nextChapter"]:
     fail("chapter 3 still uses the working title")
-if story["nextChapter"] != "Глава 5 «Край карты» — скоро":
-    fail("chapter 4 hook is not «Край карты» — скоро")
+if story["nextChapter"] != "Глава 5 «Край карты»":
+    fail("chapter 4 hook is not «Край карты»")
 if "Город молчания" in story.get("finaleTitle", "") or "Город молчания" in story.get("nextChapter", ""):
     fail("chapter 4 finale uses the working title")
 
@@ -297,8 +297,8 @@ for token, blob, label in (
 # raw clay only after the last chapter.
 if ch3.get("rawClayAfterStep") is not None:
     fail("chapter 3 still has rawClayAfterStep, which would cover chapter 4")
-if chapter.get("rawClayAfterStep") != 45000:
-    fail(f"chapter 4 rawClayAfterStep is {chapter.get('rawClayAfterStep')}")
+if chapter.get("rawClayAfterStep") is not None:
+    fail("chapter 4 still has rawClayAfterStep, which would cover chapter 5")
 
 if FAILS:
     print(f"{len(FAILS)} chapter 4 check(s) failed:")

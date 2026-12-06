@@ -1,7 +1,7 @@
 {
   "_comment": "Единицы: px дизайна кадра 1170x2532 (y сверху вниз, как в макетах). step = шаг от начала главы, dx = смещение левого края пропса (у подземных модулей — центра) от центра почтальона, стоящего на этом шаге. Все шаги предв.",
   "game": {
-    "totalSteps": 150000,
+    "totalSteps": 165000,
     "pixelsPerStep": 1.17,
     "designWidth": 1170,
     "designHeight": 2532,
@@ -5134,6 +5134,901 @@
         "duskBottomColor": "#B27A4E",
         "nightTopColor": "#1C3846",
         "nightBottomColor": "#7E8478"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Край карты",
+      "startStep": 120000,
+      "lengthSteps": 45000,
+      "assetsFolder": "Chapter5",
+      "settlements": [
+        {
+          "id": "okraina",
+          "name": "Окраина",
+          "nameGenitive": "Окраины",
+          "fullName": "Окраина",
+          "step": 0
+        },
+        {
+          "id": "dachi",
+          "name": "Дачи",
+          "nameGenitive": "Дач",
+          "fullName": "Дачи",
+          "step": 8000
+        },
+        {
+          "id": "veshki",
+          "name": "Вешки",
+          "nameGenitive": "Вешек",
+          "fullName": "Вешки",
+          "step": 15000
+        },
+        {
+          "id": "kolyuchka",
+          "name": "Колючка",
+          "nameGenitive": "Колючки",
+          "fullName": "Колючка",
+          "step": 22000
+        },
+        {
+          "id": "post",
+          "name": "Пост",
+          "nameGenitive": "Поста",
+          "fullName": "Пост",
+          "step": 36000
+        },
+        {
+          "id": "kray",
+          "name": "Край",
+          "nameGenitive": "Края",
+          "fullName": "Край",
+          "step": 44000
+        }
+      ],
+      "props": [
+        {
+          "image": "places/place_okraina_main",
+          "layer": "main",
+          "step": 500,
+          "dx": -582.0,
+          "height": 1486.0,
+          "sink": 40,
+          "z": 1,
+          "pixelSize": [
+            1164,
+            1486
+          ]
+        },
+        {
+          "image": "places/place_stolby_main",
+          "layer": "main",
+          "step": 4000,
+          "dx": -582.0,
+          "height": 1399.0,
+          "sink": 40,
+          "z": 3,
+          "pixelSize": [
+            1164,
+            1399
+          ]
+        },
+        {
+          "image": "places/place_dachi_main",
+          "layer": "main",
+          "step": 8600,
+          "dx": -582.0,
+          "height": 1081.0,
+          "sink": 40,
+          "z": 5,
+          "pixelSize": [
+            1164,
+            1081
+          ]
+        },
+        {
+          "image": "places/place_veshki_main",
+          "layer": "main",
+          "step": 15600,
+          "dx": -582.0,
+          "height": 714.0,
+          "sink": 40,
+          "z": 7,
+          "pixelSize": [
+            1164,
+            714
+          ]
+        },
+        {
+          "image": "places/place_kolyuchka_main",
+          "layer": "main",
+          "step": 22600,
+          "dx": -582.0,
+          "height": 1509.0,
+          "sink": 40,
+          "z": 9,
+          "pixelSize": [
+            1164,
+            1509
+          ]
+        },
+        {
+          "image": "places/place_pole_main",
+          "layer": "main",
+          "step": 31500,
+          "dx": -582.0,
+          "height": 655.0,
+          "sink": 40,
+          "z": 11,
+          "pixelSize": [
+            1164,
+            655
+          ]
+        },
+        {
+          "image": "places/place_post_main",
+          "layer": "main",
+          "step": 36400,
+          "dx": -582.0,
+          "height": 736.0,
+          "sink": 40,
+          "z": 13,
+          "pixelSize": [
+            1164,
+            736
+          ]
+        },
+        {
+          "image": "places/place_greben_main",
+          "layer": "main",
+          "step": 41500,
+          "dx": -582.0,
+          "height": 1760.0,
+          "sink": 40,
+          "z": 15,
+          "pixelSize": [
+            1164,
+            1760
+          ]
+        },
+        {
+          "image": "places/place_kray_main",
+          "layer": "main",
+          "step": 44300,
+          "dx": -582.0,
+          "height": 1760.0,
+          "sink": 40,
+          "z": 17,
+          "pixelSize": [
+            1158,
+            1760
+          ]
+        },
+        {
+          "image": "road/road_main_okraina_1",
+          "layer": "main",
+          "step": 0,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -30.0,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_okraina_2",
+          "layer": "main",
+          "step": 2051,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.999,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_stolby_1",
+          "layer": "main",
+          "step": 2250,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.9,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_stolby_2",
+          "layer": "main",
+          "step": 4301,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.899,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_dachi_1",
+          "layer": "main",
+          "step": 6300,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.8,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_dachi_2",
+          "layer": "main",
+          "step": 8351,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.799,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_dachi_1",
+          "layer": "main",
+          "step": 10402,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.798,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_veshki_1",
+          "layer": "main",
+          "step": 12100,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.7,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_veshki_2",
+          "layer": "main",
+          "step": 14151,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.699,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_veshki_1",
+          "layer": "main",
+          "step": 16202,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.698,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_veshki_2",
+          "layer": "main",
+          "step": 18253,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.697,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kolyuchka_1",
+          "layer": "main",
+          "step": 19100,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.6,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kolyuchka_2",
+          "layer": "main",
+          "step": 21151,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.599,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kolyuchka_1",
+          "layer": "main",
+          "step": 23202,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.598,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kolyuchka_2",
+          "layer": "main",
+          "step": 25253,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.597,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_pole_1",
+          "layer": "main",
+          "step": 27050,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.5,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_pole_2",
+          "layer": "main",
+          "step": 29101,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.499,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_pole_1",
+          "layer": "main",
+          "step": 31152,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.498,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_pole_2",
+          "layer": "main",
+          "step": 33203,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.497,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_post_1",
+          "layer": "main",
+          "step": 33950,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.4,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_post_2",
+          "layer": "main",
+          "step": 36001,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.399,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_post_1",
+          "layer": "main",
+          "step": 38052,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.398,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_greben_1",
+          "layer": "main",
+          "step": 38950,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.3,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_greben_2",
+          "layer": "main",
+          "step": 41001,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.299,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kray_1",
+          "layer": "main",
+          "step": 42900,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.2,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kray_2",
+          "layer": "main",
+          "step": 44951,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.199,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "road/road_main_kray_1",
+          "layer": "main",
+          "step": 47002,
+          "dx": 0.0,
+          "height": 440.0,
+          "sink": 40,
+          "z": -29.198,
+          "pixelSize": [
+            2400,
+            440
+          ]
+        },
+        {
+          "image": "ambient/hen_brown",
+          "layer": "main",
+          "step": 1700,
+          "dx": 120.0,
+          "height": 100.0,
+          "sink": 0,
+          "z": 61,
+          "pixelSize": [
+            99,
+            100
+          ]
+        },
+        {
+          "image": "ambient/hen_white",
+          "layer": "main",
+          "step": 1800,
+          "dx": -160.0,
+          "height": 100.0,
+          "sink": 0,
+          "z": 61,
+          "pixelSize": [
+            99,
+            100
+          ]
+        },
+        {
+          "image": "ambient/cat_okraina",
+          "layer": "main",
+          "step": 900,
+          "dx": 360.0,
+          "height": 120.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            96,
+            120
+          ]
+        },
+        {
+          "image": "ambient/sparrow",
+          "layer": "main",
+          "step": 1250,
+          "dx": -260.0,
+          "height": 50.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            63,
+            50
+          ]
+        },
+        {
+          "image": "ambient/crow",
+          "layer": "main",
+          "step": 3000,
+          "dx": 180.0,
+          "height": 95.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            93,
+            95
+          ]
+        },
+        {
+          "image": "ambient/lizard",
+          "layer": "main",
+          "step": 5600,
+          "dx": -80.0,
+          "height": 45.0,
+          "sink": 4,
+          "z": 61,
+          "pixelSize": [
+            166,
+            45
+          ]
+        },
+        {
+          "image": "ambient/crow_fly",
+          "layer": "main",
+          "step": 6800,
+          "dx": 200.0,
+          "height": 110.0,
+          "sink": -520,
+          "z": 64,
+          "pixelSize": [
+            134,
+            110
+          ]
+        },
+        {
+          "image": "ambient/cat_dachi",
+          "layer": "main",
+          "step": 9000,
+          "dx": 300.0,
+          "height": 110.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            125,
+            110
+          ]
+        },
+        {
+          "image": "ambient/sparrow",
+          "layer": "main",
+          "step": 10200,
+          "dx": 160.0,
+          "height": 50.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            63,
+            50
+          ]
+        },
+        {
+          "image": "ambient/magpie",
+          "layer": "main",
+          "step": 16000,
+          "dx": 150.0,
+          "height": 90.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            136,
+            90
+          ]
+        },
+        {
+          "image": "ambient/hedgehog_veshki",
+          "layer": "main",
+          "step": 17600,
+          "dx": -120.0,
+          "height": 60.0,
+          "sink": 0,
+          "z": 61,
+          "pixelSize": [
+            90,
+            60
+          ]
+        },
+        {
+          "image": "ambient/magpie",
+          "layer": "main",
+          "step": 24300,
+          "dx": -200.0,
+          "height": 90.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            136,
+            90
+          ]
+        },
+        {
+          "image": "ambient/fox",
+          "layer": "main",
+          "step": 23700,
+          "dx": 320.0,
+          "height": 130.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            234,
+            130
+          ]
+        },
+        {
+          "image": "ambient/raven",
+          "layer": "main",
+          "step": 29650,
+          "dx": 140.0,
+          "height": 120.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            127,
+            120
+          ]
+        },
+        {
+          "image": "ambient/hare_pole",
+          "layer": "main",
+          "step": 30000,
+          "dx": 360.0,
+          "height": 120.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            62,
+            120
+          ]
+        },
+        {
+          "image": "ambient/fox",
+          "layer": "main",
+          "step": 33500,
+          "dx": -300.0,
+          "height": 130.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            234,
+            130
+          ]
+        },
+        {
+          "image": "ambient/dog_post",
+          "layer": "main",
+          "step": 37000,
+          "dx": 260.0,
+          "height": 190.0,
+          "sink": 0,
+          "z": 62,
+          "pixelSize": [
+            250,
+            190
+          ]
+        },
+        {
+          "image": "ambient/raven",
+          "layer": "main",
+          "step": 41850,
+          "dx": 220.0,
+          "height": 120.0,
+          "sink": 6,
+          "z": 63,
+          "pixelSize": [
+            127,
+            120
+          ]
+        }
+      ],
+      "underground": {
+        "neutralTile": "underground/ug_neutral_tile",
+        "top": 1700,
+        "scale": 1.0,
+        "tilePixelSize": [
+          2296,
+          830
+        ],
+        "minGapFraction": 0.3,
+        "modules": [
+          {
+            "image": "underground/ug_okraina",
+            "step": 500,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_stolby",
+            "step": 4000,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_dachi",
+            "step": 8600,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_veshki",
+            "step": 15600,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_kolyuchka",
+            "step": 22600,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_pole",
+            "step": 31500,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_post",
+            "step": 36400,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_greben",
+            "step": 41500,
+            "dx": 0.0
+          },
+          {
+            "image": "underground/ug_kray",
+            "step": 44300,
+            "dx": -3.0
+          }
+        ]
+      },
+      "quests": [
+        {
+          "untilStep": 300,
+          "telegram": "Взять письмо на Окраине",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 9000,
+          "telegram": "До Дач, ящик оказии",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 17000,
+          "telegram": "До Вешек, письмо для Веры",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 23000,
+          "telegram": "Оставить письмо Кузьмы на Колючке",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 36200,
+          "telegram": "Через Поле к Посту",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 44000,
+          "telegram": "Дойти до столба на Краю",
+          "lettersInBag": 1
+        },
+        {
+          "untilStep": 45000,
+          "telegram": "Край",
+          "lettersInBag": 0
+        }
+      ],
+      "sky": {
+        "topColor": "#B6BEC8",
+        "bottomColor": "#E4D8C8",
+        "stops": [
+          {
+            "step": 0,
+            "top": "#2C3446",
+            "bottom": "#4A4E5E"
+          },
+          {
+            "step": 900,
+            "top": "#ACB6C2",
+            "bottom": "#E2D6C8"
+          },
+          {
+            "step": 8600,
+            "top": "#C2C6C8",
+            "bottom": "#EAE2D2"
+          },
+          {
+            "step": 22600,
+            "top": "#BCB8B4",
+            "bottom": "#E4D4C0"
+          },
+          {
+            "step": 31500,
+            "top": "#ACAAAC",
+            "bottom": "#E2CCB4"
+          },
+          {
+            "step": 36400,
+            "top": "#766876",
+            "bottom": "#D6A27E"
+          },
+          {
+            "step": 41500,
+            "top": "#565E70",
+            "bottom": "#9C9AA4"
+          },
+          {
+            "step": 44300,
+            "top": "#C6B6C6",
+            "bottom": "#F4E0D8"
+          }
+        ]
       },
       "rawClayAfterStep": 45000
     }

@@ -1,0 +1,1316 @@
+{
+  "_comment": "Глава 5 «Край карты». Письма дословно из docs/canon/letters-ch5.md (правка слога). Финал части A: конверт вскрыт, письмо Ксении прочитано. Страница «Истории» по Счёту находок, стол, три действия, эпилог и титры — часть B (ещё нет). Арт находок и предметов стола в сумке — заглушки env_plain.",
+  "chapter": 5,
+  "slots": 99,
+  "days": [
+    {
+      "day": 1,
+      "from": 0,
+      "to": 7500
+    },
+    {
+      "day": 2,
+      "from": 7500,
+      "to": 15000
+    },
+    {
+      "day": 3,
+      "from": 15000,
+      "to": 22500
+    },
+    {
+      "day": 4,
+      "from": 22500,
+      "to": 30000
+    },
+    {
+      "day": 5,
+      "from": 30000,
+      "to": 37500
+    },
+    {
+      "day": 6,
+      "from": 37500,
+      "to": 45000
+    }
+  ],
+  "items": [
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "form",
+      "id": "envelope",
+      "to": "На Край",
+      "place": "Подкладка сумки · вскрыть только на Краю",
+      "settlement": "okraina",
+      "senderSettlement": "okraina",
+      "text": "Серый конверт без адреса. Заклеен. Ярлык на нитке: «Не вскрывать. Доставить на Край. А.Л.»",
+      "from": "без адреса"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l1",
+      "to": "Тиме, до востребования",
+      "place": "Окраина · нести до столба на Краю",
+      "settlement": "okraina",
+      "senderSettlement": "svai",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_closed",
+        "address": [
+          "ТИМЕ, ДО ВОСТРЕБОВАНИЯ",
+          "НА КРАЙ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "Тимоша здравствуй, пишу тебе на Край, Митя говорит что там письма лежат пока не придёт кто надо, я подожду, мне не к спеху. Огурцы в этом году мелкие но хрусткие, банку не положу, некому нести, почтальон ушёл далеко а ты его там встреть, он тощий, в фуражке. Сядь сначала, покушай, потом читай что тут у нас. Лиде поклон, про юбку я зря тогда. Носки двойные на пятке, в горячей не стирай а то сядут. Приходи не торопись.\n(она сказала «приходи не торопись», я так и написал. М.)\nХ Н.",
+      "from": "Нина"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l2a",
+      "to": "Почтальону",
+      "place": "Дачи · читается на месте",
+      "settlement": "dachi",
+      "senderSettlement": "nii",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_open",
+        "address": [
+          "ПОЧТАЛЬОНУ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": "список сорока одного — отдельного арта нет, заглушка"
+      },
+      "text": "Почтальону.\n1. Отметку 86 получила. Шест размечен до 90, выше зарубок нет.\n2. Дальше решает вода. Мои расчёты на этой риске кончились.\n3. Список прилагаю. Сорок один. Хранить при себе. Спросят — не прятать.\n4. Печати на моих письмах целы. Это учтено.\nВ.И. Пасечник\nP.S. Рамка ночует в антенне. Не гоните.",
+      "from": "Вера"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l2b",
+      "to": "Почтальону",
+      "place": "Дачи · читается на месте",
+      "settlement": "dachi",
+      "senderSettlement": "nii",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_open",
+        "address": [
+          "ПОЧТАЛЬОНУ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "Почтальону.\n1. Печати на письмах Пасечник В.И. нарушены. Нарушение отмечено.\n2. Сумку вашу прошу ко мне больше не носить.\n3. Остальное по почте не обсуждается.\nВ.И. Пасечник\nP.S. Рамку не кормить. Она сыта.",
+      "from": "Вера"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l3",
+      "to": "Вере",
+      "place": "Вешки · оставить на Колючке, «для Веры»",
+      "settlement": "veshki",
+      "senderSettlement": "svai",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_closed",
+        "address": [
+          "В.И. ПАСЕЧНИК",
+          "ЛИЧНО"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "Вера Игнатьевна. На шесте уже восемьдесят шесть. Выше зарубок нет, шест кончился. Верх обломил, шлю как есть.\nПриезжай посмотри.\nК. Ус",
+      "from": "Кузьма"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l4",
+      "to": "Почтальону",
+      "place": "Колючка · читается на месте",
+      "settlement": "kolyuchka",
+      "senderSettlement": "svai",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_open",
+        "address": [
+          "ПОЧТАЛЬОНУ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "ЗДРАСТВУЙ ПОЧТАЛЬОН.\nЭто Митя (Ус). Журнал высылаю, тут ВСЕ замеры 7,3 с самого начала, и ночные и четверговые. Я проверил три раза: гул идёт от НИИ, не от Створа и не от трансформатора. Вере не говорю, она и так знает. ЧТО она знает я не знаю.\nЕсли дойдёшь до радио, послушай и запиши как слышно. Приём.\nМитя (Ус)",
+      "from": "Митя"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l5",
+      "to": "Почтальону",
+      "place": "Пост · читается на месте",
+      "settlement": "post",
+      "senderSettlement": "zvonarnya",
+      "reader": {
+        "paper": "sheet",
+        "font": "tape",
+        "envelope": "renv_open",
+        "address": [
+          "ПОЧТАЛЬОНУ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "ЧЕТЫРЕ ИМЕНИ ПРИЛОЖИЛ ТЧК ТИМОФЕЙ ТЧК ЛИДА ТЧК ДВА ИМЕНИ ЗАЛИЛ ВОСКОМ ТЧК НА ИХ МЕСТЕ ЧИТАЙ ПАУЗУ ТЧК ВСЕГО СОРОК ОДНО ТЧК ПРОЧТИ ВСЛУХ НА ПОСТУ ТЧК ТАМ ЕСТЬ КОМУ СЛУШАТЬ ТЧК ПИМЕН",
+      "from": "Пимен"
+    },
+    {
+      "takesSlot": true,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "letter",
+      "id": "l6",
+      "to": "Почтальону",
+      "place": "Пост · читается на месте",
+      "settlement": "post",
+      "senderSettlement": "otdelenie",
+      "reader": {
+        "paper": "sheet",
+        "font": "violet",
+        "envelope": "renv_open",
+        "address": [
+          "ПОЧТАЛЬОНУ",
+          "А.Л."
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "Уважаемый почтальон!\nРаз дошли, дойдите до столба. Мешки при мне. Термос оставила дежурному. Возьмите, горячий.\nЯрлык на конверте писала я, по правилу отделения. Это не приказ.\nБереги ноги.\nА.Л.",
+      "from": "А.Л."
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "letter",
+      "id": "ksenia",
+      "to": "Саве",
+      "place": "Край · из конверта без адреса",
+      "settlement": "kray",
+      "senderSettlement": "kray",
+      "reader": {
+        "paper": "sheet",
+        "font": "hand",
+        "envelope": "renv_open",
+        "address": [
+          "САВЕ"
+        ],
+        "stamp": null,
+        "attachment": null,
+        "attachmentCaption": null
+      },
+      "text": "Сава\nЯ живая\nВ ту ночь я была у Зойки на Верхней, поэтому\nТима и Лида были на смене\nТёте Нине скажи сам, не письмом, слышишь, сам\nНас возят в Ольховку, школа №2, спортзал, по телевизору там всё время показывают наш Створ\nСказали, ваших тоже заберут на неделе\nЯ тебя жду\nКсюха\n\nЕсли Митькина мама не нашлась — тоже скажи. Я её не видела",
+      "from": "Ксюха"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "leftBehind",
+      "road": null,
+      "kind": "form",
+      "id": "item_nina",
+      "to": "Тиме",
+      "place": "Для стола",
+      "settlement": "okraina",
+      "senderSettlement": "svai",
+      "text": "«Тиме, до востребования, на Край». Закрыто ниткой.",
+      "from": "Нина"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "form",
+      "id": "item_list",
+      "to": "Почтальону",
+      "place": "Для стола",
+      "settlement": "dachi",
+      "senderSettlement": "dachi",
+      "text": "Сорок одна строка чертёжным шрифтом. Одним почерком.",
+      "from": "Вера"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "form",
+      "id": "item_pole",
+      "to": "Почтальону",
+      "place": "Для стола",
+      "settlement": "veshki",
+      "senderSettlement": "veshki",
+      "text": "Обломок шеста. Последняя зарубка: 86.",
+      "from": "Кузьма"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "form",
+      "id": "item_log",
+      "to": "Почтальону",
+      "place": "Для стола",
+      "settlement": "kolyuchka",
+      "senderSettlement": "kolyuchka",
+      "text": "Тетрадь в клетку. Замеры 7,3, схемы со стрелочками.",
+      "from": "Митя"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": null,
+      "kind": "form",
+      "id": "item_key",
+      "to": "Почтальону",
+      "place": "Для стола",
+      "settlement": "kray",
+      "senderSettlement": "kray",
+      "text": "Ключ на шнурке. От мешков.",
+      "from": "А.Л."
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "find_insul",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "okraina",
+      "senderSettlement": "okraina",
+      "text": "Белый изолятор с клеймом комбината. Провод на нём обрывается.",
+      "from": "Столбы"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "leftBehind",
+      "road": null,
+      "kind": "form",
+      "id": "find_calendar",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "dachi",
+      "senderSettlement": "dachi",
+      "text": "Отрывной календарь. Оторван по день, когда ушли хозяева. Дальше листы целые.",
+      "from": "Дачи"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "find_ribbon",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "veshki",
+      "senderSettlement": "veshki",
+      "text": "Красная лента, завязанная на проволоке под вешкой.",
+      "from": "Вешки"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "find_lid",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "kolyuchka",
+      "senderSettlement": "kolyuchka",
+      "text": "Крышка от термоса. Марка не наша, надпись другим шрифтом.",
+      "from": "Колючка"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "find_tv",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "kolyuchka",
+      "senderSettlement": "kolyuchka",
+      "text": "Телепрограмма на неделю. Обычные передачи, одна за другой.",
+      "from": "Поле"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "find_log",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "post",
+      "senderSettlement": "post",
+      "text": "«Долина — отказ, 214. Принято.» Чужой почерк, аккуратный.",
+      "from": "Пост"
+    },
+    {
+      "takesSlot": false,
+      "art": "env_plain",
+      "stick": "stick_plain",
+      "initial": "onRoad",
+      "road": "road_envstake",
+      "kind": "form",
+      "id": "note_duty",
+      "to": "Почтальону",
+      "place": "Личные вещи",
+      "settlement": "post",
+      "senderSettlement": "post",
+      "text": "Не курить у шлагбаума. С.",
+      "from": "Семён"
+    }
+  ],
+  "events": [
+    {
+      "id": "p_env",
+      "step": 40,
+      "type": "pickup",
+      "settlement": "okraina",
+      "item": "envelope",
+      "title": "Конверт в подкладке",
+      "lines": [
+        {
+          "who": "",
+          "text": "Почтальон проверяет сумку. Просили же не перегружать. Под клапаном, в подкладке, лежит серый конверт без адреса. Заклеен. К нему ниткой привязан ярлык."
+        },
+        {
+          "who": "",
+          "text": "Ярлык, фиолетовый химический карандаш: «Не вскрывать. Доставить на Край. А.Л.»"
+        },
+        {
+          "who": "",
+          "text": "Конверт здесь с первого дня. Привык, как к ремню. Мёртвое письмо: такие у них не жгут, их относят на Край."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "В подкладке сумки конверт. С первого дня."
+        }
+      ]
+    },
+    {
+      "id": "p_l1",
+      "step": 300,
+      "type": "pickup",
+      "settlement": "okraina",
+      "item": "l1",
+      "title": "Тиме, на Край",
+      "lines": [
+        {
+          "who": "",
+          "text": "В ящике оказии на столбе конверт. Рука Мити: «Тиме, до востребования, на Край». Сдавать некуда, только нести."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Окраина. Конверт Тиме, на Край."
+        }
+      ]
+    },
+    {
+      "id": "p_insul",
+      "step": 4000,
+      "type": "pickup",
+      "settlement": "okraina",
+      "item": "find_insul",
+      "title": "Изолятор",
+      "lines": [
+        {
+          "who": "",
+          "text": "Под опорой белый изолятор с клеймом комбината. Провод на нём обрывается."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Столбы. Изолятор с клеймом."
+        }
+      ]
+    },
+    {
+      "id": "p_l2a",
+      "step": 9000,
+      "type": "pickup",
+      "settlement": "dachi",
+      "item": "l2a",
+      "requires": "legacy:vera_list",
+      "title": "Отметка 86",
+      "lines": [
+        {
+          "who": "",
+          "text": "В ящике оказии бланк НИИ, сургуч целый. Вера: «Дальше решает вода». Список прилагается. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Дачи. Бланк Веры, отметка 86."
+        }
+      ]
+    },
+    {
+      "id": "p_l2b",
+      "step": 9000,
+      "type": "pickup",
+      "settlement": "dachi",
+      "item": "l2b",
+      "requires": "!legacy:vera_list",
+      "title": "Отметка 86",
+      "lines": [
+        {
+          "who": "",
+          "text": "В ящике оказии бланк НИИ. Вера пишет коротко: сумку к ней больше не носить. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Дачи. Бланк Веры, коротко."
+        }
+      ]
+    },
+    {
+      "id": "p_list",
+      "step": 9010,
+      "type": "pickup",
+      "settlement": "dachi",
+      "item": "item_list",
+      "requires": "legacy:vera_list",
+      "title": "Список Веры",
+      "lines": [
+        {
+          "who": "",
+          "text": "Во вложении лист: сорок одна строка чертёжным шрифтом. Хранить при себе."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Дачи. Список Веры при себе."
+        }
+      ]
+    },
+    {
+      "id": "e_dacha",
+      "step": 11000,
+      "type": "choice",
+      "settlement": "dachi",
+      "title": "Калитка не заперта",
+      "text": "Дом открыт. Внутри сухо. Длина пути одна.",
+      "default": "in",
+      "options": [
+        {
+          "id": "in",
+          "label": "Зайти в дом",
+          "result": "Пыль, чайник, на гвозде календарь. Оторван по день, когда ушли хозяева. Дальше листы целые.",
+          "flags": [
+            "dacha_in"
+          ],
+          "effects": [
+            {
+              "item": "find_calendar",
+              "status": "inPocket"
+            }
+          ],
+          "auto": "Почтальон зашёл в дом."
+        },
+        {
+          "id": "out",
+          "label": "Идти дальше",
+          "result": "Калитка скрипит вслед. Не обиделась, она всегда так.",
+          "flags": [
+            "dacha_out"
+          ]
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Калитка не заперта. Зайдёшь?"
+        }
+      ]
+    },
+    {
+      "id": "p_l3",
+      "step": 17000,
+      "type": "pickup",
+      "settlement": "veshki",
+      "item": "l3",
+      "title": "Шест кончился",
+      "lines": [
+        {
+          "who": "",
+          "text": "В железном ящике на вешке полоска рыбацкой бумаги, смола. Кузьма — Вере. Оставить на Колючке, «для Веры»."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Вешки. Письмо Кузьмы Вере."
+        }
+      ]
+    },
+    {
+      "id": "p_pole",
+      "step": 17010,
+      "type": "pickup",
+      "settlement": "veshki",
+      "item": "item_pole",
+      "title": "Шест Кузьмы",
+      "lines": [
+        {
+          "who": "",
+          "text": "К письму примотан обломок шеста. Последняя зарубка: 86. Смола на зарубке."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Вешки. Обломок шеста, 86."
+        }
+      ]
+    },
+    {
+      "id": "p_ribbon",
+      "step": 19000,
+      "type": "pickup",
+      "settlement": "veshki",
+      "item": "find_ribbon",
+      "title": "Лоскут",
+      "lines": [
+        {
+          "who": "",
+          "text": "Красная лента завязана не на вешке, а на проволоке под ней."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Вешки. Лоскут не на месте."
+        }
+      ]
+    },
+    {
+      "id": "d_kolyuchka",
+      "step": 23000,
+      "type": "pickup",
+      "settlement": "kolyuchka",
+      "item": "l3",
+      "title": "Для Веры",
+      "lines": [
+        {
+          "who": "",
+          "text": "Письмо Кузьмы можно оставить в ящике «для Веры» на столбе забора."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Колючка. Ящик «для Веры»."
+        }
+      ]
+    },
+    {
+      "id": "p_l4",
+      "step": 24000,
+      "type": "pickup",
+      "settlement": "kolyuchka",
+      "item": "l4",
+      "title": "Замеры 7,3",
+      "lines": [
+        {
+          "who": "",
+          "text": "В ящике тетрадный лист заглавными. Митя. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Колючка. Лист Мити, «Приём»."
+        }
+      ]
+    },
+    {
+      "id": "p_log",
+      "step": 24010,
+      "type": "pickup",
+      "settlement": "kolyuchka",
+      "item": "item_log",
+      "title": "Журнал Мити",
+      "lines": [
+        {
+          "who": "",
+          "text": "Во вложении журнал замеров: столбики чисел, стрелочки, фантик-ёлочка в странице."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Колючка. Журнал Мити при себе."
+        }
+      ]
+    },
+    {
+      "id": "e_fence",
+      "step": 26000,
+      "type": "choice",
+      "settlement": "kolyuchka",
+      "title": "Дыра в заборе",
+      "text": "Проход в проволоке. Тропа за ним утоптана. Длина пути одна.",
+      "default": "hole",
+      "options": [
+        {
+          "id": "hole",
+          "label": "Пролезть в дыру",
+          "result": "Рукав цепляется за проволоку. Тропа за ней утоптана чужими сапогами.",
+          "flags": [
+            "fence_hole"
+          ],
+          "auto": "Почтальон пролез в дыру."
+        },
+        {
+          "id": "path",
+          "label": "Идти по тропе",
+          "result": "Обход выходит на то же место. Дыра остаётся дырой.",
+          "flags": [
+            "fence_path"
+          ]
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "В заборе дыра. Пролезешь?"
+        }
+      ]
+    },
+    {
+      "id": "p_lid",
+      "step": 26500,
+      "type": "pickup",
+      "settlement": "kolyuchka",
+      "item": "find_lid",
+      "title": "Крышка термоса",
+      "lines": [
+        {
+          "who": "",
+          "text": "У забора крышка от термоса. Марка не наша, надпись другим шрифтом."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Колючка. Чужая крышка."
+        }
+      ]
+    },
+    {
+      "id": "p_tv",
+      "step": 31000,
+      "type": "pickup",
+      "settlement": "kolyuchka",
+      "item": "find_tv",
+      "title": "Телепрограмма",
+      "lines": [
+        {
+          "who": "",
+          "text": "Ветер принёс телепрограмму на неделю. Обычные передачи, одна за другой."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Поле. Телепрограмма."
+        }
+      ]
+    },
+    {
+      "id": "s_car",
+      "step": 35000,
+      "type": "scene",
+      "settlement": "kolyuchka",
+      "title": "Дорога",
+      "text": "Вдалеке слышна дорога. Машина. Потом тихо.",
+      "push": [
+        {
+          "who": "",
+          "text": "Поле. Вдалеке машина."
+        }
+      ]
+    },
+    {
+      "id": "s_duty",
+      "step": 36200,
+      "type": "scene",
+      "settlement": "post",
+      "resident": "semyon_post",
+      "title": "Дежурный",
+      "lines": [
+        {
+          "who": "",
+          "text": "У будки мужчина в куртке и шапке. Рядом пёс. На ящике транзистор и термос."
+        },
+        {
+          "who": "Дежурный",
+          "text": "Стоять. Шучу, стоять можно. Документов у нас никто не спрашивает."
+        },
+        {
+          "who": "Дежурный",
+          "text": "Чай? Термос не мой. Женщина оставила, сказала тебе. Налить?"
+        },
+        {
+          "who": "Дежурный",
+          "text": "Шлагбаум не открывается. Ни туда, ни сюда. Велели держать, держу. Вопросов не задавал."
+        },
+        {
+          "who": "",
+          "text": "Транзистор шипит и вдруг говорит человеческим голосом: «На завтра дождь»."
+        },
+        {
+          "who": "Дежурный",
+          "text": "Слышал? Дождь. А вы тут сидите."
+        },
+        {
+          "who": "Дежурный",
+          "text": "Журнал смотреть будешь? Ничего интересного. Из вашей Долины одна бумага: двести четырнадцать подписей, одна красивее другой."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Пост. Дежурный, термос, транзистор."
+        }
+      ]
+    },
+    {
+      "id": "p_l5",
+      "step": 36250,
+      "type": "pickup",
+      "settlement": "post",
+      "item": "l5",
+      "title": "Четыре имени",
+      "lines": [
+        {
+          "who": "",
+          "text": "В ящике поста телеграфная лента, подклеена к листу. Пимен. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Пост. Лента Пимена."
+        }
+      ]
+    },
+    {
+      "id": "p_findlog",
+      "step": 36800,
+      "type": "pickup",
+      "settlement": "post",
+      "item": "find_log",
+      "title": "Строка из журнала",
+      "lines": [
+        {
+          "who": "",
+          "text": "На ящике лист из журнала дежурств: «Долина — отказ, 214. Принято.»"
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Пост. Строка из журнала."
+        }
+      ]
+    },
+    {
+      "id": "p_note_duty",
+      "step": 37000,
+      "type": "pickup",
+      "settlement": "post",
+      "item": "note_duty",
+      "title": "Записка дежурного",
+      "lines": [
+        {
+          "who": "",
+          "text": "Рядом записка: «Не курить у шлагбаума. С.»"
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Пост. Записка «С.»."
+        }
+      ]
+    },
+    {
+      "id": "e_names",
+      "step": 37500,
+      "type": "choice",
+      "settlement": "post",
+      "resident": "semyon_post",
+      "title": "Сорок один",
+      "text": "Дежурный присел на ступеньку: «Читай. Я не тороплюсь».",
+      "default": "aloud",
+      "options": [
+        {
+          "id": "aloud",
+          "label": "Прочесть вслух",
+          "result": "Почтальон читает все сорок один. На двух паузы. Дежурный снимает фуражку и не говорит, зачем.",
+          "flags": [
+            "names_aloud"
+          ],
+          "auto": "Почтальон прочёл имена вслух."
+        },
+        {
+          "id": "later",
+          "label": "Оставить на потом",
+          "result": "Лента в сумке. Дежурный кивает: «Успеется».",
+          "flags": [
+            "names_kept"
+          ]
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Лента Пимена. Прочтёшь вслух?"
+        }
+      ]
+    },
+    {
+      "id": "e_nina",
+      "step": 38000,
+      "type": "choice",
+      "settlement": "post",
+      "resident": "semyon_post",
+      "title": "Письмо Нины",
+      "text": "«Тиме, до востребования, на Край». Конец дороги близко.",
+      "default": "kept",
+      "options": [
+        {
+          "id": "kept",
+          "label": "Оставить при себе",
+          "result": "Конверт в сумке. До столба недалеко.",
+          "flags": [
+            "nina_kept"
+          ],
+          "auto": "Почтальон оставил письмо Нины при себе."
+        },
+        {
+          "id": "duty",
+          "label": "Отдать дежурному",
+          "result": "Дежурный кладёт письмо в коробку «до востребования». «Придёт — отдам», — говорит он и не спрашивает кто.",
+          "flags": [
+            "nina_duty"
+          ],
+          "effects": [
+            {
+              "item": "l1",
+              "status": "delivered"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "label": "Вскрыть письмо",
+          "result": "На конверте нитка, печати нет. Почтальон развязывает и читает стоя.",
+          "flags": [
+            "nina_opened"
+          ]
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Письмо Нины. Что с ним делать?"
+        }
+      ]
+    },
+    {
+      "id": "p_l6",
+      "step": 39000,
+      "type": "pickup",
+      "settlement": "post",
+      "item": "l6",
+      "title": "Дойдите до столба",
+      "lines": [
+        {
+          "who": "",
+          "text": "На столе у дежурного бланк отделения, фиолетовый карандаш. А.Л. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Пост. Записка А.Л."
+        }
+      ]
+    },
+    {
+      "id": "s_ridge",
+      "step": 42500,
+      "type": "scene",
+      "settlement": "post",
+      "title": "Оглядка",
+      "lines": [
+        {
+          "who": "",
+          "text": "Почтальон оборачивается. Отсюда видно всё: Долину, Горы, Болота, Створ внизу. Дорога тонкая, как нитка на карте."
+        },
+        {
+          "who": "",
+          "text": "Озера отсюда не видно. Далеко."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Гребень. Видно всю дорогу."
+        }
+      ]
+    },
+    {
+      "id": "p_kettle",
+      "step": 43500,
+      "type": "scene",
+      "settlement": "kray",
+      "title": "Котелок",
+      "lines": [
+        {
+          "who": "",
+          "text": "На крючке у столба котелок. Тёплый."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Гребень. Котелок ещё тёплый."
+        }
+      ]
+    },
+    {
+      "id": "s_agnia_kray",
+      "step": 44000,
+      "type": "scene",
+      "settlement": "kray",
+      "resident": "agnia_kray",
+      "title": "У столба",
+      "lines": [
+        {
+          "who": "",
+          "text": "У столба на трёх мешках сидит Агния. Вязаная кофта, фиолетовый карандаш за ухом."
+        },
+        {
+          "who": "Агния",
+          "text": "Уважаемый почтальон. Дошли. Поешь сначала, потом читай. Задержанное при мне. Теперь выемка здесь."
+        },
+        {
+          "who": "Агния",
+          "text": "Ярлык мой, правило отделения. Не приказ. Вскрывать вам."
+        },
+        {
+          "who": "",
+          "text": "Агния снимает с шнурка ключ: «Ключ берите. Мне он больше не нужен».",
+          "if": "legacy:believe_key"
+        },
+        {
+          "who": "",
+          "text": "Агния хлопает по карману: «Ключ при мне».",
+          "if": "!legacy:believe_key"
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Край. Агния у столба, три мешка."
+        }
+      ]
+    },
+    {
+      "id": "p_key",
+      "step": 44010,
+      "type": "pickup",
+      "settlement": "kray",
+      "item": "item_key",
+      "requires": "legacy:believe_key",
+      "title": "Ключ Агнии",
+      "lines": [
+        {
+          "who": "",
+          "text": "Ключ на шнурке. От мешков."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Край. Ключ Агнии."
+        }
+      ]
+    },
+    {
+      "id": "e_open",
+      "step": 44300,
+      "type": "choice",
+      "settlement": "kray",
+      "title": "Конверт",
+      "text": "Серый конверт без адреса. Ярлык на нитке. Дальше нести некуда.",
+      "default": "open",
+      "manual": true,
+      "options": [
+        {
+          "id": "open",
+          "label": "Вскрыть конверт",
+          "result": "Нитка рвётся легко. Внутри лист в клетку.",
+          "flags": [
+            "envelope_opened"
+          ],
+          "effects": [
+            {
+              "item": "envelope",
+              "status": "delivered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_ksenia",
+      "step": 44400,
+      "type": "pickup",
+      "settlement": "kray",
+      "item": "ksenia",
+      "requires": "flag:envelope_opened",
+      "title": "Сава",
+      "lines": [
+        {
+          "who": "",
+          "text": "Лист в клетку, шариковая ручка. Нажим другой. Читается здесь."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Край. Письмо без адреса."
+        }
+      ]
+    },
+    {
+      "id": "finale",
+      "step": 45000,
+      "type": "finale",
+      "settlement": "kray",
+      "title": "Край",
+      "lines": [
+        {
+          "who": "",
+          "text": "Письмо прочитано. Агния ждёт у столба. Мешки при ней."
+        }
+      ],
+      "push": [
+        {
+          "who": "",
+          "text": "Край. Дорога кончилась."
+        }
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "telegram": "Взять письмо на Окраине",
+      "event": "p_l1"
+    },
+    {
+      "telegram": "До Дач",
+      "event": "p_l2a",
+      "if": "legacy:vera_list"
+    },
+    {
+      "telegram": "До Дач",
+      "event": "p_l2b",
+      "if": "!legacy:vera_list"
+    },
+    {
+      "telegram": "До Вешек",
+      "event": "p_l3"
+    },
+    {
+      "telegram": "Оставить письмо Кузьмы на Колючке",
+      "event": "d_kolyuchka"
+    },
+    {
+      "telegram": "Через Поле к Посту",
+      "event": "s_duty"
+    },
+    {
+      "telegram": "Дойти до столба",
+      "event": "s_agnia_kray"
+    },
+    {
+      "telegram": "Вскрыть конверт",
+      "event": "e_open"
+    },
+    {
+      "telegram": "Край",
+      "event": "finale"
+    }
+  ],
+  "residents": [
+    {
+      "id": "semyon_post",
+      "name": "Семён",
+      "aliases": [
+        "semyon_post",
+        "семён",
+        "дежурный"
+      ],
+      "step": 36200,
+      "dx": 300,
+      "height": 430,
+      "sink": 0
+    },
+    {
+      "id": "agnia_kray",
+      "name": "Агния",
+      "aliases": [
+        "agnia_kray",
+        "агния",
+        "а.л."
+      ],
+      "step": 44000,
+      "dx": -60,
+      "height": 360,
+      "sink": 0
+    }
+  ],
+  "fates": [
+    {
+      "settlement": "kolyuchka",
+      "if": "delivered:l3",
+      "text": "Письмо Кузьмы оставлено на Колючке, «для Веры»."
+    },
+    {
+      "settlement": "post",
+      "if": "flag:nina_duty",
+      "text": "Письмо Нины лежит у дежурного «до востребования»."
+    },
+    {
+      "settlement": "kray",
+      "if": "inBag:l1",
+      "text": "Письмо Нины донесено до столба."
+    }
+  ],
+  "finaleTitle": "Глава 5 · Край карты",
+  "finaleSubtitle": "пройдена",
+  "nextChapter": "Шаги продолжаются. Почта открыта.",
+  "trustSettlements": [],
+  "choicePolicy": {
+    "mode": "notifyThenAuto",
+    "timeoutSteps": 400
+  },
+  "arrivals": [
+    {
+      "settlement": "dachi",
+      "text": "Дачи. Домики за низкими оградами, пугала. На заборе пять пустых ящиков."
+    },
+    {
+      "settlement": "veshki",
+      "text": "Вешки. Колышки через сорок шагов, красные лоскуты. «Проход запрещён», подписи нет."
+    },
+    {
+      "settlement": "kolyuchka",
+      "text": "Колючка. Заборы в несколько рядов. Тропа протоптана с той стороны."
+    },
+    {
+      "settlement": "post",
+      "text": "Пост. Будка у подножия, плакат, пёс. Шлагбаум выше, на гребне."
+    },
+    {
+      "settlement": "kray",
+      "text": "Край. Столб у шлагбаума. Вниз уходит дорога в дымку."
+    }
+  ]
+}

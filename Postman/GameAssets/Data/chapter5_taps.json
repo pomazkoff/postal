@@ -1,0 +1,506 @@
+[
+  {
+    "id": "okraina_gate",
+    "react": "squash",
+    "step": 1137,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_okraina_gate",
+    "height": 325.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "okraina_well",
+    "react": "dust",
+    "step": 1547,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_okraina_well",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "okraina_laundry",
+    "react": "sway",
+    "step": 1760,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_okraina_laundry",
+    "height": 275.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "okraina_box",
+    "react": "flash",
+    "step": 2170,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_okraina_box",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "okraina_hens",
+    "react": "hop",
+    "step": 1700,
+    "dx": 169.5,
+    "sprite": "Chapter5/ambient/hen_brown",
+    "height": 100.0,
+    "sink": 0,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/hen_brown|1700"
+  },
+  {
+    "id": "stolby_insul",
+    "react": "flash",
+    "step": 4637,
+    "dx": 0.0,
+    "sprite": "Chapter5/items/find_insul",
+    "height": 409.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "stolby_wire",
+    "react": "sway",
+    "step": 5081,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_stolby_wire",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "stolby_crow",
+    "react": "fly",
+    "step": 3000,
+    "dx": 226.5,
+    "sprite": "Chapter5/ambient/crow",
+    "height": 95.0,
+    "sink": 6,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/crow|3000"
+  },
+  {
+    "id": "stolby_sign",
+    "react": "dust",
+    "step": 5454,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_stolby_sign",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "dachi_scarecrow",
+    "react": "sway",
+    "step": 9237,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_dachi_scarecrow",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "dachi_fencebox",
+    "react": "flash",
+    "step": 8600,
+    "dx": -34.9,
+    "sprite": "Chapter5/places/place_dachi_main",
+    "height": 129.7,
+    "width": 256.1,
+    "sink": -78.9,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "dachi_cat",
+    "react": "hop",
+    "step": 9000,
+    "dx": 362.5,
+    "sprite": "Chapter5/ambient/cat_dachi",
+    "height": 110.0,
+    "sink": 0,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/cat_dachi|9000"
+  },
+  {
+    "id": "dachi_birdhouse",
+    "react": "sway",
+    "step": 9572,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_dachi_birdhouse",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "veshki_ribbon",
+    "react": "sway",
+    "step": 16237,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_veshki_ribbon",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "veshki_stake",
+    "react": "squash",
+    "step": 15600,
+    "dx": 384.1,
+    "sprite": "Chapter5/places/place_veshki_main",
+    "height": 214.2,
+    "width": 163.0,
+    "sink": -52.8,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "veshki_magpie",
+    "react": "fly",
+    "step": 16000,
+    "dx": 218.0,
+    "sprite": "Chapter5/ambient/magpie",
+    "height": 90.0,
+    "sink": 6,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/magpie|16000"
+  },
+  {
+    "id": "veshki_board",
+    "react": "dust",
+    "step": 16444,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_veshki_board",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "kolyuchka_wire",
+    "react": "dust",
+    "step": 23237,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kolyuchka_wire",
+    "height": 344.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "kolyuchka_hole",
+    "react": "dust",
+    "step": 22600,
+    "dx": 139.7,
+    "sprite": "Chapter5/places/place_kolyuchka_main",
+    "height": 377.2,
+    "width": 256.1,
+    "sink": -224.1,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "kolyuchka_booth",
+    "react": "squash",
+    "step": 23647,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kolyuchka_booth",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "kolyuchka_lid",
+    "react": "flash",
+    "step": 23924,
+    "dx": 0.0,
+    "sprite": "Chapter5/items/find_lid",
+    "height": 365.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "kolyuchka_fox",
+    "react": "hop",
+    "step": 23700,
+    "dx": 437.0,
+    "sprite": "Chapter5/ambient/fox",
+    "height": 130.0,
+    "sink": 0,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/fox|23700"
+  },
+  {
+    "id": "pole_wind",
+    "react": "sway",
+    "step": 31500,
+    "dx": 0.0,
+    "sprite": "Chapter5/places/place_pole_main",
+    "height": 229.2,
+    "width": 698.4,
+    "sink": -9.1,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "pole_raven",
+    "react": "fly",
+    "step": 29650,
+    "dx": 203.5,
+    "sprite": "Chapter5/ambient/raven",
+    "height": 120.0,
+    "sink": 6,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/raven|29650"
+  },
+  {
+    "id": "pole_hare",
+    "react": "hop",
+    "step": 30000,
+    "dx": 391.0,
+    "sprite": "Chapter5/ambient/hare_pole",
+    "height": 120.0,
+    "sink": 0,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/hare_pole|30000"
+  },
+  {
+    "id": "post_radio",
+    "react": "flash",
+    "step": 37037,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_post_radio",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "post_poster",
+    "react": "dust",
+    "step": 37427,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_post_poster",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "post_dog",
+    "react": "hop",
+    "step": 37000,
+    "dx": 385.0,
+    "sprite": "Chapter5/ambient/dog_post",
+    "height": 190.0,
+    "sink": 0,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/dog_post|37000"
+  },
+  {
+    "id": "post_paper",
+    "react": "sway",
+    "step": 37766,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_post_paper",
+    "height": 243.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "post_thermos",
+    "react": "steam",
+    "step": 38176,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_post_thermos",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "greben_steps",
+    "react": "dust",
+    "step": 42137,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_greben_steps",
+    "height": 275.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "greben_wind",
+    "react": "sway",
+    "step": 41500,
+    "dx": 58.2,
+    "sprite": "Chapter5/places/place_greben_main",
+    "height": 528.0,
+    "width": 582.0,
+    "sink": -488.0,
+    "z": 12,
+    "draw": false,
+    "at": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "id": "greben_rope",
+    "react": "sway",
+    "step": 42547,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_greben_rope",
+    "height": 91.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "greben_raven",
+    "react": "fly",
+    "step": 41850,
+    "dx": 283.5,
+    "sprite": "Chapter5/ambient/raven",
+    "height": 120.0,
+    "sink": 6,
+    "z": 12,
+    "draw": false,
+    "target": "ambient/raven|41850"
+  },
+  {
+    "id": "kray_pole",
+    "react": "squash",
+    "step": 44932,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kray_pole",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "kray_barrier",
+    "react": "dust",
+    "step": 45150,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kray_barrier",
+    "height": 133.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  },
+  {
+    "id": "kray_sacks",
+    "react": "squash",
+    "step": 45560,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kray_sacks",
+    "height": 272.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34
+  },
+  {
+    "id": "kray_kettle",
+    "react": "steam",
+    "step": 45970,
+    "dx": 0.0,
+    "sprite": "Chapter5/taps/tap_kray_kettle",
+    "height": 360.0,
+    "z": 14,
+    "draw": true,
+    "sink": 34,
+    "at": [
+      0.5,
+      0.6
+    ]
+  }
+]

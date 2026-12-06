@@ -193,6 +193,50 @@
           "39500": "To the Branch",
           "45000": "To the Upper"
         }
+      },
+      "5": {
+        "title": "The Edge of the Map",
+        "settlements": {
+          "okraina": {
+            "name": "Outskirts",
+            "nameGenitive": "the Outskirts",
+            "fullName": "The Outskirts"
+          },
+          "dachi": {
+            "name": "Dachas",
+            "nameGenitive": "the Dachas",
+            "fullName": "The Dachas"
+          },
+          "veshki": {
+            "name": "Markers",
+            "nameGenitive": "the Markers",
+            "fullName": "The Markers"
+          },
+          "kolyuchka": {
+            "name": "Wire",
+            "nameGenitive": "the Wire",
+            "fullName": "The Wire"
+          },
+          "post": {
+            "name": "Post",
+            "nameGenitive": "the Post",
+            "fullName": "The Post"
+          },
+          "kray": {
+            "name": "Edge",
+            "nameGenitive": "the Edge",
+            "fullName": "The Edge"
+          }
+        },
+        "quests": {
+          "300": "Take the letter at the Outskirts",
+          "9000": "To the Dachas, the chance box",
+          "17000": "To the Markers, a letter for Vera",
+          "23000": "Leave Kuzma's letter at the Wire",
+          "36200": "Across the Field to the Post",
+          "44000": "Walk to the pole at the Edge",
+          "45000": "The Edge"
+        }
       }
     }
   },
@@ -223,7 +267,13 @@
       "naberezhnaya": "Embankment",
       "dvory": "Yards",
       "otdelenie": "Branch",
-      "verkhnyaya": "Upper"
+      "verkhnyaya": "Upper",
+      "okraina": "Outskirts",
+      "dachi": "Dachas",
+      "veshki": "Markers",
+      "kolyuchka": "Wire",
+      "post": "Post",
+      "kray": "Edge"
     }
   },
   "lore": {
@@ -449,6 +499,20 @@
       "lines": [
         "The branch is open. Hours of business — while I am on my feet.",
         "Do not overload the bag. Watch your feet."
+      ]
+    },
+    "semyon_post": {
+      "title": "Semyon",
+      "lines": [
+        "On duty at the Post. A working name.",
+        "Holds the barrier as told. Asks no questions. Pours the tea."
+      ]
+    },
+    "agnia_kray": {
+      "title": "Agnia Lvovna",
+      "lines": [
+        "Head of the Lower Stvor branch.",
+        "Sits by the pole on three sacks. The held-back mail is with her."
       ]
     }
   },
@@ -2313,7 +2377,7 @@
       "_comment": "EN overlay newly written for Chapter 4 “The Lower Stvor” (official title; working title retired). Letter bodies are translations of docs/canon/letters-ch4.md; Mitya's misspellings kept in kind. Findings/attachment art is stubbed in the Russian source.",
       "finaleTitle": "Chapter 4 · The Lower Stvor",
       "finaleSubtitle": "finished",
-      "nextChapter": "Chapter 5, “The Edge of the Map” — soon",
+      "nextChapter": "Chapter 5, “The Edge of the Map”",
       "items": {
         "l1": {
           "to": "To the postman",
@@ -2947,6 +3011,663 @@
         "dvory": "The Yards. Nyura at the gate. The jar is for her, though the envelope says Zoya.",
         "otdelenie": "The Branch. Agnia at the counter. “Eat first.” Beyond — the storeroom and three versions.",
         "verkhnyaya": "The Upper. A sign, a bench, a view further on. There is no way through the cordon."
+      }
+    },
+    "5": {
+      "_comment": "Chapter 5 «The Edge of the Map». EN overlay for chapter5_story.json (tools/build_chapter5_copy.py).",
+      "finaleTitle": "Chapter 5 · The Edge of the Map",
+      "finaleSubtitle": "complete",
+      "nextChapter": "The steps go on. The post office is open.",
+      "items": {
+        "envelope": {
+          "to": "To the Edge",
+          "place": "The bag's lining · open only at the Edge",
+          "from": "no address",
+          "text": "A grey envelope with no address. Sealed. A tag on a thread: “Do not open. Deliver to the Edge. A.L.”"
+        },
+        "item_nina": {
+          "to": "To Tima",
+          "place": "For the table",
+          "from": "Nina",
+          "text": "“To Tima, poste restante, to the Edge.” Tied with thread."
+        },
+        "item_list": {
+          "to": "To the postman",
+          "place": "For the table",
+          "from": "Vera",
+          "text": "Forty-one lines in drafting script. One hand."
+        },
+        "item_pole": {
+          "to": "To the postman",
+          "place": "For the table",
+          "from": "Kuzma",
+          "text": "A broken pole. The last notch: 86."
+        },
+        "item_log": {
+          "to": "To the postman",
+          "place": "For the table",
+          "from": "Mitya",
+          "text": "A squared notebook. Readings of 7.3, diagrams with arrows."
+        },
+        "item_key": {
+          "to": "To the postman",
+          "place": "For the table",
+          "from": "A.L.",
+          "text": "A key on a cord. For the sacks."
+        },
+        "find_insul": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Poles",
+          "text": "A white insulator stamped by the plant. The wire on it is cut."
+        },
+        "find_calendar": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Dachas",
+          "text": "A tear-off calendar. Torn up to the day the owners left. The pages after are whole."
+        },
+        "find_ribbon": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Markers",
+          "text": "A red ribbon, tied to the wire under the marker."
+        },
+        "find_lid": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Wire",
+          "text": "A thermos lid. Not our make, the lettering in another script."
+        },
+        "find_tv": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Field",
+          "text": "TV listings for the week. Ordinary programmes, one after another."
+        },
+        "find_log": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "The Post",
+          "text": "“Valley — refusal, 214. Accepted.” Someone else's hand, neat."
+        },
+        "note_duty": {
+          "to": "To the postman",
+          "place": "Personal things",
+          "from": "Semyon",
+          "text": "No smoking at the barrier. S."
+        },
+        "l1": {
+          "to": "To Tima, poste restante",
+          "place": "The Outskirts · carry to the pole at the Edge",
+          "from": "Nina",
+          "text": "Timosha hello, I'm writing to you at the Edge, Mitya says letters lie there till the right person comes, I'll wait, I'm in no hurry. The cucumbers are small this year but crunchy, I won't put in a jar, nobody to carry it, the postman's gone far and you meet him there, he's skinny, in a cap. Sit down first, eat, then read what's going on here. My regards to Lida, I was wrong about the skirt back then. The socks are double at the heel, don't wash them hot or they'll shrink. Come, don't hurry.\n(she said “come, don't hurry,” so I wrote it. M.)\nX N.",
+          "address": [
+            "TO TIMA, POSTE RESTANTE",
+            "TO THE EDGE"
+          ]
+        },
+        "l2a": {
+          "to": "To the postman",
+          "place": "The Dachas · read on the spot",
+          "from": "Vera",
+          "text": "To the postman.\n1. Received the mark 86. The pole is marked to 90, there are no notches above.\n2. From here the water decides. My calculations end at this line.\n3. List attached. Forty-one. Keep it on you. If asked, do not hide it.\n4. The seals on my letters are intact. This has been noted.\nV.I. Pasechnik\nP.S. Ramka sleeps in the antenna. Don't chase her off.",
+          "address": [
+            "TO THE POSTMAN"
+          ]
+        },
+        "l2b": {
+          "to": "To the postman",
+          "place": "The Dachas · read on the spot",
+          "from": "Vera",
+          "text": "To the postman.\n1. The seals on V.I. Pasechnik's letters have been broken. The breach is noted.\n2. I ask you not to bring your bag to me any more.\n3. The rest is not discussed by post.\nV.I. Pasechnik\nP.S. Do not feed Ramka. She is full.",
+          "address": [
+            "TO THE POSTMAN"
+          ]
+        },
+        "l3": {
+          "to": "To Vera",
+          "place": "The Markers · leave at the Wire, “for Vera”",
+          "from": "Kuzma",
+          "text": "Vera Ignatyevna. Eighty-six on the pole now. No notches above, the pole has run out. Broke off the top, sending it as is.\nCome and see.\nK. Us",
+          "address": [
+            "V.I. PASECHNIK",
+            "IN PERSON"
+          ]
+        },
+        "l4": {
+          "to": "To the postman",
+          "place": "The Wire · read on the spot",
+          "from": "Mitya",
+          "text": "HELLO POSTMAN.\nIt's Mitya (Us). Sending the log, ALL the 7.3 readings from the start are here, nights and Thursdays. I checked three times: the hum comes from the Institute, not from the Stvor and not from the transformer. I'm not telling Vera, she knows anyway. WHAT she knows I don't know.\nIf you get to a radio, listen and write down how it sounds. Over.\nMitya (Us)",
+          "address": [
+            "TO THE POSTMAN"
+          ]
+        },
+        "l5": {
+          "to": "To the postman",
+          "place": "The Post · read on the spot",
+          "from": "Pimen",
+          "text": "FOUR NAMES ATTACHED STOP TIMOFEY STOP LIDA STOP TWO NAMES COVERED WITH WAX STOP IN THEIR PLACE READ A PAUSE STOP FORTY ONE IN ALL STOP READ ALOUD AT THE POST STOP THERE IS SOMEONE TO LISTEN THERE STOP PIMEN",
+          "address": [
+            "TO THE POSTMAN"
+          ]
+        },
+        "l6": {
+          "to": "To the postman",
+          "place": "The Post · read on the spot",
+          "from": "A.L.",
+          "text": "Dear postman!\nSince you've come this far, go on to the pole. The sacks are with me. I left the thermos with the man on duty. Take it, it's hot.\nI wrote the tag on the envelope by the branch's rule. It is not an order.\nMind your feet.\nA.L.",
+          "address": [
+            "TO THE POSTMAN",
+            "A.L."
+          ]
+        },
+        "ksenia": {
+          "to": "To Sava",
+          "place": "The Edge · from the envelope with no address",
+          "from": "Ksyukha",
+          "text": "Sava\nI'm alive\nThat night I was at Zoyka's on the Upper, that's why\nTima and Lida were on shift\nTell Aunt Nina yourself, not by letter, you hear, yourself\nThey're taking us to Olkhovka, school No. 2, the gym, on TV there they keep showing our Stvor\nThey said they'll take yours too this week\nI'm waiting for you\nKsyukha\n\nIf Mitka's mum hasn't turned up, tell them too. I didn't see her",
+          "address": [
+            "TO SAVA"
+          ]
+        }
+      },
+      "events": {
+        "p_env": {
+          "title": "The envelope in the lining",
+          "lines": [
+            {
+              "text": "The postman checks the bag. They did ask not to overload it. Under the flap, in the lining, lies a grey envelope with no address. Sealed. A tag is tied to it with thread."
+            },
+            {
+              "text": "The tag, violet indelible pencil: “Do not open. Deliver to the Edge. A.L.”"
+            },
+            {
+              "text": "The envelope has been here since the first day. He got used to it, like a strap. A dead letter: they don't burn those, they take them to the Edge."
+            }
+          ],
+          "push": [
+            {
+              "text": "An envelope in the bag's lining. Since the first day."
+            }
+          ]
+        },
+        "p_l1": {
+          "title": "To Tima, at the Edge",
+          "lines": [
+            {
+              "text": "In the chance box on the pole, an envelope. Mitya's hand: “To Tima, poste restante, to the Edge.” Nowhere to hand it in, only to carry it."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Outskirts. An envelope for Tima, to the Edge."
+            }
+          ]
+        },
+        "p_insul": {
+          "title": "Insulator",
+          "lines": [
+            {
+              "text": "Under the pylon, a white insulator stamped by the plant. The wire on it is cut."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Poles. A stamped insulator."
+            }
+          ]
+        },
+        "p_l2a": {
+          "title": "Mark 86",
+          "lines": [
+            {
+              "text": "In the chance box, an Institute form, the wax seal intact. Vera: “From here the water decides.” A list is attached. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Dachas. Vera's form, mark 86."
+            }
+          ]
+        },
+        "p_l2b": {
+          "title": "Mark 86",
+          "lines": [
+            {
+              "text": "In the chance box, an Institute form. Vera writes briefly: don't bring the bag to her any more. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Dachas. Vera's form, brief."
+            }
+          ]
+        },
+        "p_list": {
+          "title": "Vera's list",
+          "lines": [
+            {
+              "text": "Enclosed, a sheet: forty-one lines in drafting script. Keep it on you."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Dachas. Vera's list is with you."
+            }
+          ]
+        },
+        "e_dacha": {
+          "title": "The gate is unlocked",
+          "text": "The house is open. Dry inside. The road is the same length.",
+          "push": [
+            {
+              "text": "The gate is unlocked. Going in?"
+            }
+          ],
+          "options": {
+            "in": {
+              "label": "Go into the house",
+              "result": "Dust, a kettle, a calendar on a nail. Torn up to the day the owners left. The pages after are whole.",
+              "auto": "The postman went into the house."
+            },
+            "out": {
+              "label": "Walk on",
+              "result": "The gate creaks after him. Not offended, it always does that."
+            }
+          }
+        },
+        "p_l3": {
+          "title": "The pole ran out",
+          "lines": [
+            {
+              "text": "In the iron box on the marker, a strip of fish paper, resin. Kuzma to Vera. Leave at the Wire, “for Vera.”"
+            }
+          ],
+          "push": [
+            {
+              "text": "The Markers. Kuzma's letter to Vera."
+            }
+          ]
+        },
+        "p_pole": {
+          "title": "Kuzma's pole",
+          "lines": [
+            {
+              "text": "A broken pole is tied to the letter. The last notch: 86. Resin on the notch."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Markers. A broken pole, 86."
+            }
+          ]
+        },
+        "p_ribbon": {
+          "title": "Rag",
+          "lines": [
+            {
+              "text": "The red ribbon is tied not to the marker but to the wire under it."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Markers. The rag is out of place."
+            }
+          ]
+        },
+        "d_kolyuchka": {
+          "title": "For Vera",
+          "lines": [
+            {
+              "text": "Kuzma's letter can be left in the box “for Vera” on the fence post."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Wire. The box “for Vera.”"
+            }
+          ]
+        },
+        "p_l4": {
+          "title": "Readings 7.3",
+          "lines": [
+            {
+              "text": "In the box, a notebook page in capitals. Mitya. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Wire. Mitya's page, “Over.”"
+            }
+          ]
+        },
+        "p_log": {
+          "title": "Mitya's log",
+          "lines": [
+            {
+              "text": "Enclosed, the log of readings: columns of numbers, arrows, a fir-tree sweet wrapper between the pages."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Wire. Mitya's log is with you."
+            }
+          ]
+        },
+        "e_fence": {
+          "title": "A hole in the fence",
+          "text": "A gap in the wire. The path beyond is trodden. The road is the same length.",
+          "push": [
+            {
+              "text": "A hole in the fence. Climbing through?"
+            }
+          ],
+          "options": {
+            "hole": {
+              "label": "Climb through the hole",
+              "result": "The sleeve catches on the wire. The path beyond is trodden by other boots.",
+              "auto": "The postman climbed through the hole."
+            },
+            "path": {
+              "label": "Take the path",
+              "result": "The detour comes out at the same spot. The hole stays a hole."
+            }
+          }
+        },
+        "p_lid": {
+          "title": "Thermos lid",
+          "lines": [
+            {
+              "text": "By the fence, a thermos lid. Not our make, the lettering in another script."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Wire. A stranger's lid."
+            }
+          ]
+        },
+        "p_tv": {
+          "title": "TV listings",
+          "lines": [
+            {
+              "text": "The wind brought TV listings for the week. Ordinary programmes, one after another."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Field. TV listings."
+            }
+          ]
+        },
+        "s_car": {
+          "title": "The road",
+          "text": "In the distance, a road can be heard. A car. Then quiet.",
+          "push": [
+            {
+              "text": "The Field. A car in the distance."
+            }
+          ]
+        },
+        "s_duty": {
+          "title": "The man on duty",
+          "lines": [
+            {
+              "text": "By the booth, a man in a jacket and hat. A dog beside him. On a crate, a transistor and a thermos."
+            },
+            {
+              "text": "Halt. Joking, you can stand. Nobody here asks for papers."
+            },
+            {
+              "text": "Tea? The thermos isn't mine. A woman left it, said it's for you. Pour some?"
+            },
+            {
+              "text": "The barrier doesn't open. Neither way. Told to hold it, I hold it. Didn't ask questions."
+            },
+            {
+              "text": "The transistor hisses and suddenly says in a human voice: “Rain tomorrow.”"
+            },
+            {
+              "text": "Hear that? Rain. And you lot sit there."
+            },
+            {
+              "text": "Want to see the log? Nothing interesting. From your Valley there's one paper: two hundred and fourteen signatures, each prettier than the last."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Post. The man on duty, a thermos, a transistor."
+            }
+          ]
+        },
+        "p_l5": {
+          "title": "Four names",
+          "lines": [
+            {
+              "text": "In the post box, telegraph tape glued to a sheet. Pimen. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Post. Pimen's tape."
+            }
+          ]
+        },
+        "p_findlog": {
+          "title": "A line from the log",
+          "lines": [
+            {
+              "text": "On the crate, a sheet from the duty log: “Valley — refusal, 214. Accepted.”"
+            }
+          ],
+          "push": [
+            {
+              "text": "The Post. A line from the log."
+            }
+          ]
+        },
+        "p_note_duty": {
+          "title": "The duty man's note",
+          "lines": [
+            {
+              "text": "Beside it, a note: “No smoking at the barrier. S.”"
+            }
+          ],
+          "push": [
+            {
+              "text": "The Post. A note from “S.”"
+            }
+          ]
+        },
+        "e_names": {
+          "title": "Forty-one",
+          "text": "The man on duty sits down on the step: “Read. I'm in no hurry.”",
+          "push": [
+            {
+              "text": "Pimen's tape. Read it aloud?"
+            }
+          ],
+          "options": {
+            "aloud": {
+              "label": "Read aloud",
+              "result": "The postman reads all forty-one. Two are pauses. The man on duty takes off his cap and doesn't say why.",
+              "auto": "The postman read the names aloud."
+            },
+            "later": {
+              "label": "Leave it for later",
+              "result": "The tape is in the bag. The man on duty nods: “There's time.”"
+            }
+          }
+        },
+        "e_nina": {
+          "title": "Nina's letter",
+          "text": "“To Tima, poste restante, to the Edge.” The end of the road is near.",
+          "push": [
+            {
+              "text": "Nina's letter. What to do with it?"
+            }
+          ],
+          "options": {
+            "kept": {
+              "label": "Keep it",
+              "result": "The envelope is in the bag. Not far to the pole.",
+              "auto": "The postman kept Nina's letter."
+            },
+            "duty": {
+              "label": "Give it to the man on duty",
+              "result": "The man on duty puts the letter in the “poste restante” box. “If he comes, I'll give it,” he says, and doesn't ask who."
+            },
+            "open": {
+              "label": "Open the letter",
+              "result": "Thread on the envelope, no seal. The postman unties it and reads standing."
+            }
+          }
+        },
+        "p_l6": {
+          "title": "Go on to the pole",
+          "lines": [
+            {
+              "text": "On the duty man's table, a branch form, violet pencil. A.L. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Post. A.L.'s note."
+            }
+          ]
+        },
+        "s_ridge": {
+          "title": "Looking back",
+          "lines": [
+            {
+              "text": "The postman turns round. From here you can see everything: the Valley, the Mountains, the Marshes, the Stvor below. The road is thin, like a thread on a map."
+            },
+            {
+              "text": "The Lake can't be seen from here. Too far."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Ridge. The whole road in view."
+            }
+          ]
+        },
+        "p_kettle": {
+          "title": "Kettle",
+          "lines": [
+            {
+              "text": "A kettle on a hook by the pole. Warm."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Ridge. The kettle is still warm."
+            }
+          ]
+        },
+        "s_agnia_kray": {
+          "title": "By the pole",
+          "lines": [
+            {
+              "text": "By the pole, on three sacks, sits Agnia. A knitted cardigan, a violet pencil behind her ear."
+            },
+            {
+              "text": "Dear postman. You made it. Eat first, then read. The held-back mail is with me. The collection is here now."
+            },
+            {
+              "text": "The tag is mine, the branch's rule. Not an order. It's yours to open."
+            },
+            {
+              "text": "Agnia takes a key off a cord: “Take the key. I don't need it any more.”"
+            },
+            {
+              "text": "Agnia pats her pocket: “The key stays with me.”"
+            }
+          ],
+          "push": [
+            {
+              "text": "The Edge. Agnia by the pole, three sacks."
+            }
+          ]
+        },
+        "p_key": {
+          "title": "Agnia's key",
+          "lines": [
+            {
+              "text": "A key on a cord. For the sacks."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Edge. Agnia's key."
+            }
+          ]
+        },
+        "e_open": {
+          "title": "The envelope",
+          "text": "A grey envelope with no address. A tag on a thread. Nowhere further to carry it.",
+          "options": {
+            "open": {
+              "label": "Open the envelope",
+              "result": "The thread breaks easily. Inside, a squared sheet."
+            }
+          }
+        },
+        "p_ksenia": {
+          "title": "Sava",
+          "lines": [
+            {
+              "text": "A squared sheet, ballpoint pen. A different pressure. Read here."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Edge. A letter with no address."
+            }
+          ]
+        },
+        "finale": {
+          "title": "The Edge",
+          "lines": [
+            {
+              "text": "The letter is read. Agnia waits by the pole. The sacks are with her."
+            }
+          ],
+          "push": [
+            {
+              "text": "The Edge. The road has ended."
+            }
+          ]
+        }
+      },
+      "quests": {
+        "p_l1|": "Take the letter at the Outskirts",
+        "p_l2a|legacy:vera_list": "To the Dachas",
+        "p_l2b|!legacy:vera_list": "To the Dachas",
+        "p_l3|": "To the Markers",
+        "d_kolyuchka|": "Leave Kuzma's letter at the Wire",
+        "s_duty|": "Across the Field to the Post",
+        "s_agnia_kray|": "Walk to the pole",
+        "e_open|": "Open the envelope",
+        "finale|": "The Edge"
+      },
+      "residents": {
+        "semyon_post": "Semyon",
+        "agnia_kray": "Agnia"
+      },
+      "fates": {
+        "kolyuchka|delivered:l3": "Kuzma's letter was left at the Wire, “for Vera.”",
+        "post|flag:nina_duty": "Nina's letter lies with the man on duty, “poste restante.”",
+        "kray|inBag:l1": "Nina's letter was carried to the pole."
+      },
+      "arrivals": {
+        "dachi": "The Dachas. Cottages behind low fences, scarecrows. Five empty boxes on a fence.",
+        "veshki": "The Markers. Stakes every forty steps, red rags. “No passage,” unsigned.",
+        "kolyuchka": "The Wire. Fences in several rows. A path trodden from the other side.",
+        "post": "The Post. A booth at the foot, a poster, a dog. The barrier is higher, on the ridge.",
+        "kray": "The Edge. A pole by the barrier. Down below, the road goes into the haze."
       }
     }
   }
