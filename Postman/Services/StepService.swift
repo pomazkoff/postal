@@ -27,6 +27,19 @@ final class StepService: ObservableObject {
     @Published private(set) var stepsPerHour: Double = NoticePlan.fallbackStepsPerHour
     /// true после первого успешного/неуспешного чтения — до этого totalSteps не трогает сцену.
     private(set) var hasLoaded = false
+    /// Сколько раз подряд «всего» взято не из «Здоровья» и не из сохранённой базы.
+    private(set) var fallbackPasses = 0
+    /// Сумма HealthKit этого чтения. nil — запрос не удался.
+    private(set) var lastHealthSteps: Int?
+
+    /// Первое запасное чтение не открывает новую главу: педометр занижает total.
+    var deferNewChapterAnchor: Bool {
+        ChapterAnchor.deferNewChapterAnchor(
+            fakeMode: mode == .fake,
+            healthSteps: lastHealthSteps,
+            ledgerSteps: StepLedger.total,
+            fallbackPasses: fallbackPasses)
+    }
 
     private let store: ProgressStore
     private let health = HealthKitStepSource()
@@ -104,6 +117,8 @@ final class StepService: ObservableObject {
     func resetForNewStart() {
         startGeneration += 1
         hasLoaded = false
+        fallbackPasses = 0
+        lastHealthSteps = nil
         lastError = nil
         todaySteps = 0
         totalSteps = 0
@@ -226,6 +241,12 @@ final class StepService: ObservableObject {
         // Страховка: «всего» включает сегодняшний день, поэтому не может быть меньше «сегодня»
         // (статистика HealthKit по разным интервалам может немного расходиться из‑за дедупликации источников).
         total = max(total, today)
+        if mode == .fake || (healthTotal ?? 0) > 0 || (StepLedger.total ?? 0) > 0 {
+            fallbackPasses = 0
+        } else {
+            fallbackPasses += 1
+        }
+        lastHealthSteps = healthTotal
         hasLoaded = true
         todaySteps = today
         totalSteps = total

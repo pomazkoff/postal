@@ -115,7 +115,7 @@ final class ChapterEngine: ObservableObject {
     init(story: StoryConfig, store: ChapterStateStore = ChapterStateStore(),
          settlements: [(id: String, name: String, genitive: String, step: Int)] = [],
          settlementName: @escaping (String) -> String, gameStartDate: @escaping () -> Date?,
-         startStep: Int = 0, newFileAnchor: Int? = nil) {
+         startStep: Int = 0, newFileAnchor: Int? = nil, holdUnanchored: Bool = false) {
         self.story = story
         self.store = store
         self.settlementName = settlementName
@@ -139,8 +139,10 @@ final class ChapterEngine: ObservableObject {
 
         let existed = store.load() != nil
         var loaded = store.load() ?? ChapterState()
+        // Шаги ещё неизвестны: не записываем якорь 0, иначе глава 2+ сгорает на первом чтении.
+        let hold = holdUnanchored && !existed
         var anchorChanged = false
-        if loaded.anchorTotalSteps == nil {
+        if !hold && loaded.anchorTotalSteps == nil {
             loaded.anchorTotalSteps = existed ? startStep : (newFileAnchor ?? startStep)
             anchorChanged = true
         }
@@ -187,7 +189,7 @@ final class ChapterEngine: ObservableObject {
         self.state = loaded
         let itemsChanged = loaded.items != beforeItems
         let settledChanged = Set(loaded.settledHandoffs ?? []) != beforeSettled
-        if itemsChanged || !wasSorted || settledChanged || !migrated.logs.isEmpty || anchorChanged {
+        if !hold && (itemsChanged || !wasSorted || settledChanged || !migrated.logs.isEmpty || anchorChanged) {
             store.save(loaded)
         }
     }
@@ -328,10 +330,7 @@ final class ChapterEngine: ObservableObject {
     /// Пороги по третям от фактического числа (26): 0–8 мало, 9–17 средне, 18–26 много.
     /// Два вскрытых секретных письма — на ступень ниже.
     var findTier: String {
-        let third = Double(Self.totalFinds) / 3
-        var level = Double(findCount) < third ? 0 : (Double(findCount) < third * 2 ? 1 : 2)
-        if legacy.contains("secrets2") { level = max(0, level - 1) }
-        return ["low", "mid", "high"][level]
+        FindScore.tier(count: findCount, total: Self.totalFinds, secrets2: legacy.contains("secrets2"))
     }
 
     /// Варианты выбора, которые видны сейчас (условие if).

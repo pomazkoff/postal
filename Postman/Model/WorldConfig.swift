@@ -206,3 +206,54 @@ struct WorldGeometry {
 
     func cameraX(forStep step: Double) -> CGFloat { x(forStep: step) + cameraLead }
 }
+
+extension StoryConfig {
+    static func load() -> StoryConfig { load(chapter: 1) }
+
+    /// chapter 1 → chapter1_story.json, 2 → chapter2_story.json. Нет файла — fatal для 1, для >1 пробуем 1.
+    static func load(chapter: Int) -> StoryConfig {
+        let name = "chapter\(chapter)_story.json"
+        let url = WorldConfigLoader.assetsRoot.appendingPathComponent("Data/\(name)")
+        if FileManager.default.fileExists(atPath: url.path) {
+            do {
+                return try JSONDecoder().decode(StoryConfig.self, from: ContentLocalizer.data(at: url, kind: .story))
+            } catch {
+                fatalError("Не удалось загрузить \(name): \(error)")
+            }
+        }
+        if chapter != 1 {
+            return load(chapter: 1)
+        }
+        fatalError("Нет Data/chapter1_story.json")
+    }
+}
+
+/// Только открытые бытовые сведения: без авторских тайн и будущих сюжетных реплик.
+/// Отдельный JSON копируется в бандл вместе с папкой GameAssets.
+struct ResidentLore: Decodable {
+    let title: String
+    let lines: [String]
+
+    var text: String { lines.joined(separator: "\n") }
+
+    private static var cached: [String: ResidentLore]?
+
+    private static func loadEntries() -> [String: ResidentLore] {
+        let url = WorldConfigLoader.assetsRoot.appendingPathComponent("Data/resident_lore.json")
+        do {
+            return try JSONDecoder().decode([String: ResidentLore].self, from: ContentLocalizer.data(at: url, kind: .lore))
+        } catch {
+            #if DEBUG
+            print("ResidentLore: не удалось загрузить resident_lore.json: \(error)")
+            #endif
+            return [:]
+        }
+    }
+
+    static func invalidate() { cached = nil }
+
+    static func entry(for id: String, fallbackTitle: String) -> ResidentLore {
+        if cached == nil { cached = loadEntries() }
+        return cached?[id] ?? ResidentLore(title: fallbackTitle, lines: [L10n.text("lore.empty")])
+    }
+}

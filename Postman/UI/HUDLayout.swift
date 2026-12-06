@@ -106,6 +106,13 @@ struct FrameMapper {
 
     func length(_ v: Double) -> CGFloat { CGFloat(v) * scale }
 
+    /// Кусок кадра, который виден на этом экране (aspectFill обрезает лишнее).
+    var designVisible: CGRect {
+        let x = -origin.x / max(scale, 0.01)
+        let y = -origin.y / max(scale, 0.01)
+        return CGRect(x: x, y: y, width: size.width / max(scale, 0.01), height: size.height / max(scale, 0.01))
+    }
+
     /// Центр прямоугольника макета (для .position).
     func center(x: Double, y: Double, width: Double, height: Double) -> CGPoint {
         point(x + width / 2, y + height / 2)

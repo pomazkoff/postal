@@ -30,23 +30,30 @@ def body(source, signature):
     return source[start:end - 1]
 
 
+def local_steps(total, anchor, length):
+    """Same formula as ChapterAnchor.localSteps: the map length is not a step ceiling."""
+    return max(0, min(length, total - anchor))
+
+
 def extracted_steps(source, total, chapter_index, forced=None, base=None, anchor=None):
-    """Evaluate the actual arithmetic return expressions from both Swift call paths."""
+    """Evaluate both Swift call paths. They share ChapterAnchor.localSteps and ignore the map cap."""
     fn = body(source, 'func chapterSteps(total: Int) -> Int')
     formulas = re.findall(r'return ([^\n]+)', fn)
-    assert len(formulas) == 2, formulas
-    formula = formulas[0] if forced == chapter_index and base is not None else formulas[1]
-    tree = ast.parse(formula, mode='eval')
-    allowed = (ast.Expression, ast.Call, ast.Name, ast.Load, ast.Attribute,
-               ast.BinOp, ast.Sub, ast.Constant)
-    assert all(isinstance(n, allowed) for n in ast.walk(tree))
+    assert 'world.game.totalSteps' not in fn
+    if forced == chapter_index and base is not None:
+        formula = next(f for f in formulas if 'anchor: base' in f)
+    else:
+        formula = next(f for f in formulas if 'anchor: anchor' in f)
+    assert 'ChapterAnchor.localSteps' in formula, formula
     chapter = Obj(**WORLD['chapters'][chapter_index])
     if anchor is None:
         anchor = chapter.startStep
-    context = {'max': max, 'min': min, 'chapter': chapter, 'total': total,
-               'base': base, 'world': Obj(game=Obj(**WORLD['game'])),
-               'anchor': anchor}
-    return eval(compile(tree, '<Swift chapterSteps arithmetic>', 'eval'), {'__builtins__': {}}, context)
+    if 'anchor: base' in formula:
+        assert base is not None
+        return local_steps(total, base, chapter.lengthSteps)
+    if 'anchor: anchor' in formula:
+        return local_steps(total, anchor, chapter.lengthSteps)
+    raise AssertionError(formula)
 
 
 def resolve(total, forced=None, chapters=None, opened='migrated'):
@@ -60,14 +67,12 @@ def resolve(total, forced=None, chapters=None, opened='migrated'):
     if opened == 'migrated':
         opened = {c['id']: c['startStep'] for c in chapters}
     opened = opened or {}
-    world_total = WORLD['game']['totalSteps']
     idx = 0
     for i, c in enumerate(chapters):
         if c['id'] not in opened:
             return i
         anchor = opened[c['id']]
-        capped = min(max(0, total), world_total)
-        local = max(0, min(c['lengthSteps'], capped - anchor))
+        local = local_steps(total, anchor, c['lengthSteps'])
         if local >= c['lengthSteps'] and i + 1 < len(chapters):
             idx = i + 1
             continue
@@ -214,7 +219,7 @@ class ChapterProgressTests(unittest.TestCase):
         for src in (CORE, MODEL):
             self.assertEqual(extracted_steps(src, 120000, 3, anchor=120000), 0)
             self.assertEqual(extracted_steps(src, 120500, 3, anchor=120000), 500)
-            # Мир теперь до 165000 (гл.5): потолок главы 4 = её длина 45000.
+            # Длина главы 4 — 45000, даже если total ушёл за конец карты.
             self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 45000)
 
     def test_migrated_saves_keep_honest_progress(self):
@@ -234,6 +239,36 @@ class ChapterProgressTests(unittest.TestCase):
         self.assertIn('static func firstOpenAnchor', src)
         self.assertIn('previousAlreadyFinished', src)
         self.assertIn('anchorTotalSteps', src)
+        self.assertIn('static func anchorForNewChapter', src)
+        self.assertNotIn('worldTotal:', src)
+
+    def test_chapter5_walks_past_the_map_end(self):
+        """F1: any anchor can finish chapter 5. The 165000 map end is not a step cap."""
+        state = (ROOT / 'Postman/Model/ChapterState.swift').read_text()
+        self.assertNotIn('worldTotal:', state)
+        length = WORLD['chapters'][4]['lengthSteps']
+        self.assertEqual(length, 45000)
+        cases = [
+            (120983, 165983, 45000),  # uneven install, step 337
+            (130000, 165000, 35000),  # old save, still short of the finale
+            (130000, 175000, 45000),  # same save after the real remaining steps
+            (170000, 170000, 0),      # first launch already past the map
+            (170000, 215000, 45000),
+            (139972, 184972, 45000),  # step 4999
+        ]
+        for anchor, total, expect in cases:
+            self.assertEqual(local_steps(total, anchor, length), expect)
+            for src in (CORE, MODEL):
+                self.assertEqual(extracted_steps(src, total, 4, anchor=anchor), expect)
+        # Finale events sit on the last thousand steps and must be reachable once local hits 45000.
+        story = json.loads((ASSETS / 'Data/chapter5_story.json').read_text())
+        steps = {e['id']: e['step'] for e in story['events']}
+        for eid in ('e_open', 's_titles', 'finale'):
+            self.assertLessEqual(steps[eid], 45000)
+            self.assertGreater(steps[eid], 44000)
+        sync = body(CORE, 'func syncEngine(total:')
+        self.assertLess(sync.index('let priorFinished'), sync.index('engine.update(chapterSteps: chapter.lengthSteps)'))
+        self.assertIn('priorFinished: priorFinished', sync)
 
     def test_persisted_base_can_be_zero_and_is_reset(self):
         prop = body(PROGRESS, 'var forceChapterBaseSteps: Int?')

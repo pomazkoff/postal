@@ -112,6 +112,9 @@ for eid in ("e_open", "e_table1", "e_table2", "e_final"):
     if events.get(eid, {}).get("manual") is not True: fail(f"{eid} must be manual")
 fin = {o["id"]: o for o in events.get("e_final", {}).get("options", [])}
 if set(fin) != {"air", "free", "kray"} or fin["kray"].get("locked"): fail("three actions: air/free locked by reason, kray always")
+air_locked = fin.get("air", {}).get("locked") or []
+if not air_locked or air_locked[0].get("if") != "tier:low":
+    fail("«Отправить всё вверх»: первой причиной должно быть «Собрано мало»")
 for o in fin.values():
     for l in o.get("locked", []):
         if len(l["text"]) > 22: fail(f"grey reason too long for one tag line: {l['text']}")

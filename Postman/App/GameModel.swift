@@ -210,7 +210,7 @@ final class GameModel: ObservableObject {
                 let name = resident?.name ?? lore.title
                 guard !name.isEmpty else { continue }
                 let figureResident = resident ?? StoryConfig.Resident(
-                    id: id, name: name, aliases: [], step: 0, dx: 0, height: 200)
+                    id: id, name: name, aliases: [], step: 0, dx: 0, height: 200, sink: nil)
                 let image = ResidentLibrary.figure(for: figureResident, assetsFolder: chapter.assetsFolder)?.image
                 people.append(MenuPerson(id: id, name: name, text: lore.text, image: image))
             }
@@ -290,18 +290,19 @@ final class GameModel: ObservableObject {
         return world.chapters[idx]
     }
 
-    /// Всего шагов в игре с учётом лимита 150 000.
-    var gameSteps: Int { min(steps.totalSteps, world.game.totalSteps) }
+    /// Всего шагов с начала игры. Длина карты не останавливает счётчик:
+    /// гл.5 доигрывается и после конца ленты, если якорь сдвинут.
+    var gameSteps: Int { steps.totalSteps }
 
     /// Пройдено в рамках текущей главы.
     var chapterSteps: Int { chapterSteps(total: steps.totalSteps) }
 
     private func chapterSteps(total: Int) -> Int {
         if progress.forceChapterIndex == chapterIndex, let base = progress.forceChapterBaseSteps {
-            return max(0, min(chapter.lengthSteps, total - base))
+            return ChapterAnchor.localSteps(total: total, anchor: base, length: chapter.lengthSteps)
         }
-        let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
+        guard let anchor = engine.state.anchorTotalSteps else { return 0 }
+        return ChapterAnchor.localSteps(total: total, anchor: anchor, length: chapter.lengthSteps)
     }
 
     /// Форс двигает ленту даже если индекс бирки ещё не догнал главу.
@@ -671,7 +672,7 @@ final class GameModel: ObservableObject {
             let story = StoryConfig.load(chapter: chapter.id)
             for event in story.events {
                 guard let c = event.companion else { continue }
-                let resident = StoryConfig.Resident(id: c.id, name: c.id, aliases: [], step: c.from, dx: 0, height: 200)
+                let resident = StoryConfig.Resident(id: c.id, name: c.id, aliases: [], step: c.from, dx: 0, height: 200, sink: nil)
                 guard let figure = ResidentLibrary.figure(for: resident, assetsFolder: chapter.assetsFolder) else { continue }
                 scene.registerCompanion(id: "\(chapter.id)/\(c.id)", image: figure.image,
                                         groundFraction: figure.groundFraction, height: 200)

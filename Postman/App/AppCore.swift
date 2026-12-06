@@ -54,7 +54,7 @@ final class AppCore {
         self.chapterIndex = startIndex
         let chapter = world.chapters[startIndex]
         ResidentLibrary.chapterAssetsFolder = chapter.assetsFolder
-        self.engine = Self.makeEngine(world: world, chapterIndex: startIndex, progress: progress, total: 0)
+        self.engine = Self.makeEngine(world: world, chapterIndex: startIndex, progress: progress, total: 0, deferAnchor: false)
 
         bindEngineNotifications()
         notifier.registerCategories(for: engine.story)
@@ -88,10 +88,11 @@ final class AppCore {
 
     func chapterSteps(total: Int) -> Int {
         if progress.forceChapterIndex == chapterIndex, let base = progress.forceChapterBaseSteps {
-            return max(0, min(chapter.lengthSteps, total - base))
+            return ChapterAnchor.localSteps(total: total, anchor: base, length: chapter.lengthSteps)
         }
-        let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
+        // nil — файл новой главы ещё не записан (шаги неизвестны). Не подменяем это стартом ленты.
+        guard let anchor = engine.state.anchorTotalSteps else { return 0 }
+        return ChapterAnchor.localSteps(total: total, anchor: anchor, length: chapter.lengthSteps)
     }
 
     /// Индекс главы: DEBUG force → иначе первая незавершённая (по якорю), а не порог startStep из world.json.
@@ -109,42 +110,60 @@ final class AppCore {
             lengths: world.chapters.map(\.lengthSteps),
             anchors: anchors,
             total: totalSteps,
-            worldTotal: world.game.totalSteps,
             forced: progress.forceChapterIndex)
     }
 
-    private static func makeEngine(world: WorldConfig, chapterIndex: Int, progress: ProgressStore, total: Int?) -> ChapterEngine {
+    /// priorFinished — finished предыдущей главы до `update(length)`. nil: читать сейв как есть
+    /// (холодный запуск, глава уже была закончена в прошлом сеансе).
+    private static func makeEngine(world: WorldConfig, chapterIndex: Int, progress: ProgressStore,
+                                   total: Int?, deferAnchor: Bool,
+                                   priorFinished: Bool? = nil, priorSeen: Int? = nil) -> ChapterEngine {
         let chapter = world.chapters[chapterIndex]
         let story = StoryConfig.load(chapter: chapter.id)
         let store = ChapterStateStore(fileName: "chapter\(chapter.id)_state.json")
         let existed = store.load() != nil
         let newAnchor: Int?
+        let hold: Bool
         if existed {
             newAnchor = nil
-        } else if chapterIndex == 0 || total == nil {
+            hold = false
+        } else if chapterIndex == 0 {
             newAnchor = 0
+            hold = false
+        } else if total == nil || deferAnchor {
+            newAnchor = nil
+            hold = true
         } else {
-            var prevFinished = true
+            hold = false
+            var finishedFlag = true
+            var seenFlag: Int? = nil
             var prevAnchor: Int? = nil
             var prevLength = 0
             if chapterIndex > 0 {
                 let prev = world.chapters[chapterIndex - 1]
                 prevLength = prev.lengthSteps
                 if let saved = ChapterStateStore(fileName: "chapter\(prev.id)_state.json").load() {
-                    prevFinished = ChapterAnchor.previousAlreadyFinished(
-                        finished: saved.finished, lastSeenSteps: saved.lastSeenSteps, length: prev.lengthSteps)
+                    if let priorFinished {
+                        finishedFlag = priorFinished
+                        seenFlag = priorSeen
+                    } else {
+                        finishedFlag = saved.finished
+                        seenFlag = saved.lastSeenSteps
+                    }
                     prevAnchor = ChapterAnchor.resolved(saved.anchorTotalSteps, startStep: prev.startStep)
                 } else {
-                    prevFinished = false
+                    finishedFlag = false
+                    seenFlag = nil
                     prevAnchor = prev.startStep
                 }
             }
-            newAnchor = ChapterAnchor.firstOpenAnchor(
+            newAnchor = ChapterAnchor.anchorForNewChapter(
                 chapterIndex: chapterIndex,
                 total: total ?? 0,
-                previousAlreadyFinished: prevFinished,
-                previousAnchor: prevAnchor,
-                previousLength: prevLength)
+                priorFinished: finishedFlag,
+                priorSeen: seenFlag,
+                priorAnchor: prevAnchor,
+                priorLength: prevLength)
         }
         return ChapterEngine(
             story: story,
@@ -153,7 +172,8 @@ final class AppCore {
             settlementName: { id in chapter.settlements.first { $0.id == id }?.name ?? id },
             gameStartDate: { progress.gameStartDate },
             startStep: chapter.startStep,
-            newFileAnchor: newAnchor)
+            newFileAnchor: newAnchor,
+            holdUnanchored: hold)
     }
 
     /// Перечитать мир и сюжет на выбранном языке. Файл сейва тот же: сделанные события
@@ -163,7 +183,8 @@ final class AppCore {
         let live = engine.liveViewing
         world = WorldConfigLoader.load()
         engine = Self.makeEngine(world: world, chapterIndex: chapterIndex, progress: progress,
-                                total: steps.hasLoaded ? steps.totalSteps : nil)
+                                total: steps.hasLoaded ? steps.totalSteps : nil,
+                                deferAnchor: !steps.hasLoaded || steps.deferNewChapterAnchor)
         engine.adoptStep(step)
         engine.liveViewing = live
         bindEngineNotifications()
@@ -172,14 +193,16 @@ final class AppCore {
     }
 
     /// Сменить главу (сюжет + state-файл). GameModel перебиндит сюжет, не заменяя сцену.
-    func switchToChapter(_ index: Int) {
+    func switchToChapter(_ index: Int, priorFinished: Bool? = nil, priorSeen: Int? = nil) {
         let idx = max(0, min(world.chapters.count - 1, index))
         guard idx != chapterIndex else { return }
         chapterIndex = idx
         let chapter = world.chapters[idx]
         ResidentLibrary.chapterAssetsFolder = chapter.assetsFolder
         engine = Self.makeEngine(world: world, chapterIndex: idx, progress: progress,
-                                total: steps.hasLoaded ? steps.totalSteps : nil)
+                                total: steps.hasLoaded ? steps.totalSteps : nil,
+                                deferAnchor: !steps.hasLoaded || steps.deferNewChapterAnchor,
+                                priorFinished: priorFinished, priorSeen: priorSeen)
         bindEngineNotifications()
         notifier.registerCategories(for: engine.story)
         postedBeatIDs.removeAll()
@@ -208,12 +231,30 @@ final class AppCore {
     func syncEngine(total: Int) {
         guard steps.hasLoaded, progress.onboardingDone else { return }
         engine.promptsOnScreen = UIApplication.shared.applicationState == .active
+        commitHeldAnchorIfReady(total: total)
+        if steps.deferNewChapterAnchor {
+            // Запасное чтение не открывает новую главу и не дописывает финал:
+            // иначе якорь зафиксируется по заниженному total. Уже открытую главу показываем.
+            let show = indexToShowWhileDeferring(total: total)
+            if show != chapterIndex {
+                switchToChapter(show)
+            }
+            guard engine.state.anchorTotalSteps != nil else { return }
+            let cap = max(0, chapter.lengthSteps - 1)
+            engine.update(chapterSteps: min(chapterSteps(total: total), cap))
+            if UIApplication.shared.applicationState == .active {
+                scheduleNoticesSoon()
+            }
+            return
+        }
         let idx = Self.resolveChapterIndex(world: world, progress: progress, totalSteps: total)
         if progress.forceChapterIndex == nil, idx > chapterIndex {
             // Догоняем каждую пройденную главу до конца; лента при этом не меняется.
             while chapterIndex < idx {
+                let priorFinished = engine.state.finished
+                let priorSeen = engine.state.lastSeenSteps
                 engine.update(chapterSteps: chapter.lengthSteps)
-                switchToChapter(chapterIndex + 1)
+                switchToChapter(chapterIndex + 1, priorFinished: priorFinished, priorSeen: priorSeen)
             }
         } else if idx != chapterIndex {
             switchToChapter(idx)
@@ -222,6 +263,28 @@ final class AppCore {
         if UIApplication.shared.applicationState == .active {
             scheduleNoticesSoon()
         }
+    }
+
+    /// Куда встать, пока чтение шагов ещё запасное: последняя глава, у которой уже есть сейв.
+    private func indexToShowWhileDeferring(total: Int) -> Int {
+        let idx = Self.resolveChapterIndex(world: world, progress: progress, totalSteps: total)
+        let target = world.chapters[idx]
+        let exists = ChapterStateStore(fileName: "chapter\(target.id)_state.json").load() != nil
+        return exists ? idx : max(0, idx - 1)
+    }
+
+    /// Якорь держали, пока шаги были неизвестны. Настоящий total уже есть — записываем его.
+    private func commitHeldAnchorIfReady(total: Int) {
+        guard chapterIndex > 0, engine.state.anchorTotalSteps == nil, !steps.deferNewChapterAnchor else { return }
+        let step = engine.currentStep
+        let live = engine.liveViewing
+        engine = Self.makeEngine(world: world, chapterIndex: chapterIndex, progress: progress,
+                                total: total, deferAnchor: false)
+        engine.adoptStep(step)
+        engine.liveViewing = live
+        bindEngineNotifications()
+        notifier.registerCategories(for: engine.story)
+        onChapterChanged?(chapterIndex)
     }
 
     // MARK: Пуши

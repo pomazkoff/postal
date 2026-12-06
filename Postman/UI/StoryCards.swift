@@ -230,18 +230,18 @@ struct StoryCardView: View {
         return event?.default ?? event?.options?.first?.id
     }
 
-    /// Гвозди бирок: два варианта — слева выше и справа ниже; три — лесенкой слева, справа, слева.
-    static func optionNail(index: Int, count: Int) -> CGPoint {
-        if count <= 2 { return CGPoint(x: index == 0 ? 120 : 560, y: index == 0 ? 1760 : 1960) }
-        let ys: [CGFloat] = [1660, 1860, 2060, 2260]
-        return CGPoint(x: index % 2 == 0 ? 120 : 560, y: ys[min(index, ys.count - 1)])
+    /// Гвозди бирок: два и три варианта — на прежних местах; пять — с шагом колонки и сдвигом под экран.
+    static func optionNail(index: Int, count: Int, visibleMinY: CGFloat = 0, visibleMaxY: CGFloat = 2532) -> CGPoint {
+        let p = OptionNail.point(index: index, count: count, visibleMinY: Double(visibleMinY), visibleMaxY: Double(visibleMaxY))
+        return CGPoint(x: p.x, y: p.y)
     }
 
     private func optionTag(_ option: StoryConfig.Option, index: Int, count: Int, m: FrameMapper) -> some View {
         let e = UIArt.entry("tag")
         let hole = e.anchor("hole")
         let k = m.scale
-        let at = Self.optionNail(index: index, count: count)
+        let vis = m.designVisible
+        let at = Self.optionNail(index: index, count: count, visibleMinY: vis.minY, visibleMaxY: vis.maxY)
         let left = index % 2 == 0
         let rot = left ? -5.0 : 4.0
         // Серый вариант (гл.5, три действия): виден, причина во второй строке, не нажимается.
