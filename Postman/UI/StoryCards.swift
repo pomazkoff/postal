@@ -275,7 +275,8 @@ struct StoryCardView: View {
     @ViewBuilder
     private func finale(_ m: FrameMapper) -> some View {
         SpeechPaper(m: m, title: placeName,
-                    subtitle: L10n.format("card.finale.steps", Format.steps(20_000), Format.stepsWord(20_000)),
+                    subtitle: L10n.format("card.finale.steps", Format.steps(storyChapter.lengthSteps),
+                                       Format.stepsWord(storyChapter.lengthSteps)),
                     lines: card.lines)
         if let l7 = engine.story.item(event?.receive ?? "l7") {
             PlacedArt(name: l7.art, m: m, at: CGPoint(x: 585, y: 1800), scale: 1.5, rotation: -4)
