@@ -91,7 +91,7 @@ final class AppCore {
             return max(0, min(chapter.lengthSteps, total - base))
         }
         let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
+        return max(0, min(chapter.lengthSteps, total - anchor))
     }
 
     /// Индекс главы: DEBUG force → иначе первая незавершённая (по якорю), а не порог startStep из world.json.
@@ -109,7 +109,6 @@ final class AppCore {
             lengths: world.chapters.map(\.lengthSteps),
             anchors: anchors,
             total: totalSteps,
-            worldTotal: world.game.totalSteps,
             forced: progress.forceChapterIndex)
     }
 

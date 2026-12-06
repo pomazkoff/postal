@@ -301,7 +301,7 @@ final class GameModel: ObservableObject {
             return max(0, min(chapter.lengthSteps, total - base))
         }
         let anchor = ChapterAnchor.resolved(engine.state.anchorTotalSteps, startStep: chapter.startStep)
-        return max(0, min(chapter.lengthSteps, min(total, world.game.totalSteps) - anchor))
+        return max(0, min(chapter.lengthSteps, total - anchor))
     }
 
     /// Форс двигает ленту даже если индекс бирки ещё не догнал главу.

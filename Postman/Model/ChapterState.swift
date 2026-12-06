@@ -119,9 +119,10 @@ enum ChapterAnchor {
         stored ?? startStep
     }
 
-    static func localSteps(total: Int, anchor: Int, length: Int, worldTotal: Int) -> Int {
-        let capped = min(max(0, total), worldTotal)
-        return max(0, min(length, capped - anchor))
+    /// Локальные шаги главы ограничены только её длиной. Потолок мира не применяется:
+    /// при сдвинутом якоре (глава открыта позже startStep) он срезал бы шаги главы.
+    static func localSteps(total: Int, anchor: Int, length: Int) -> Int {
+        max(0, min(length, max(0, total) - anchor))
     }
 
     /// Предыдущая глава уже была окончена в прошлом сеансе (ждали следующую), а не только что дошли.
@@ -147,7 +148,7 @@ enum ChapterAnchor {
     /// Открытые главы (якорь уже известен или мигрирован) идём до первой незавершённой.
     /// Нет файла — глава ещё не открыта: остаёмся на ней, даже если global total уже далеко.
     static func resolveIndex(startSteps: [Int], lengths: [Int], anchors: [Int?],
-                             total: Int, worldTotal: Int, forced: Int?) -> Int {
+                             total: Int, forced: Int?) -> Int {
         let count = min(startSteps.count, lengths.count, anchors.count)
         guard count > 0 else { return 0 }
         if let forced { return max(0, min(count - 1, forced)) }
@@ -155,7 +156,7 @@ enum ChapterAnchor {
         for i in 0..<count {
             guard let stored = anchors[i] else { return i }
             let anchor = resolved(stored, startStep: startSteps[i])
-            let local = localSteps(total: total, anchor: anchor, length: lengths[i], worldTotal: worldTotal)
+            let local = localSteps(total: total, anchor: anchor, length: lengths[i])
             if local >= lengths[i], i + 1 < count {
                 idx = i + 1
                 continue

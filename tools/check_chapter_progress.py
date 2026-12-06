@@ -60,14 +60,12 @@ def resolve(total, forced=None, chapters=None, opened='migrated'):
     if opened == 'migrated':
         opened = {c['id']: c['startStep'] for c in chapters}
     opened = opened or {}
-    world_total = WORLD['game']['totalSteps']
     idx = 0
     for i, c in enumerate(chapters):
         if c['id'] not in opened:
             return i
         anchor = opened[c['id']]
-        capped = min(max(0, total), world_total)
-        local = max(0, min(c['lengthSteps'], capped - anchor))
+        local = max(0, min(c['lengthSteps'], max(0, total) - anchor))
         if local >= c['lengthSteps'] and i + 1 < len(chapters):
             idx = i + 1
             continue
@@ -216,6 +214,19 @@ class ChapterProgressTests(unittest.TestCase):
             self.assertEqual(extracted_steps(src, 120500, 3, anchor=120000), 500)
             # Мир теперь до 165000 (гл.5): потолок главы 4 = её длина 45000.
             self.assertEqual(extracted_steps(src, 200000, 3, anchor=120000), 45000)
+
+    def test_world_cap_does_not_cut_shifted_chapter(self):
+        # F1: ch.5 opened late (anchor beyond startStep) still reaches its full length.
+        for src in (CORE, MODEL):
+            self.assertEqual(extracted_steps(src, 175000, 4, anchor=130000), 45000)
+            self.assertEqual(extracted_steps(src, 170500, 4, anchor=170000), 500)
+            self.assertEqual(extracted_steps(src, 250000, 4, anchor=170000), 45000)
+        opened = {1: 0, 2: 20000, 3: 45000, 4: 75000, 5: 130000}
+        self.assertEqual(resolve(175000, opened=opened), 4)
+        state = (ROOT / 'Postman/Model/ChapterState.swift').read_text()
+        self.assertNotIn('worldTotal', body(state, 'static func localSteps('))
+        for src in (CORE, MODEL):
+            self.assertNotIn('world.game.totalSteps', body(src, 'func chapterSteps(total: Int) -> Int'))
 
     def test_migrated_saves_keep_honest_progress(self):
         opened = {1: 0, 2: 20000, 3: 45000, 4: 75000}
