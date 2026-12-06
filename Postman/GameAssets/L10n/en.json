@@ -3752,13 +3752,13 @@
               "result": "Agnia takes the list and the log. “Collection on Thursday,” she says, and ties the sack.",
               "locked": [
                 {
-                  "text": "Nothing to back it up: Vera's list and Mitya's log must be on the table"
+                  "text": "Need the list and the log"
                 },
                 {
-                  "text": "Nothing to back it up: Vera's list and Mitya's log must be on the table"
+                  "text": "Need the list and the log"
                 },
                 {
-                  "text": "Not enough understanding: little was gathered"
+                  "text": "Too little gathered"
                 }
               ]
             },
@@ -3767,7 +3767,7 @@
               "result": "Agnia puts the Lower Stvor postmark and an indelible pencil on the pole. “On your own now. Mind your feet.”",
               "locked": [
                 {
-                  "text": "Not enough understanding: little was gathered"
+                  "text": "Too little gathered"
                 }
               ]
             },

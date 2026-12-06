@@ -112,6 +112,9 @@ for eid in ("e_open", "e_table1", "e_table2", "e_final"):
     if events.get(eid, {}).get("manual") is not True: fail(f"{eid} must be manual")
 fin = {o["id"]: o for o in events.get("e_final", {}).get("options", [])}
 if set(fin) != {"air", "free", "kray"} or fin["kray"].get("locked"): fail("three actions: air/free locked by reason, kray always")
+for o in fin.values():
+    for l in o.get("locked", []):
+        if len(l["text"]) > 22: fail(f"grey reason too long for one tag line: {l['text']}")
 titles = events.get("s_titles", {}).get("lines", [])
 if len(titles) != 42 or [l["text"] for l in titles[:3]] != ["Тимофей.", "Лида.", "Галя."]: fail("titles: 41 names + last line")
 if "\n\n" not in next(o for o in events["e_nina"]["options"] if o["id"] == "open")["result"]: fail("e_nina open must show the letter")

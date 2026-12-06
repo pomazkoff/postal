@@ -108,11 +108,11 @@ EVENTS = {
               "fallback": "Nothing more to put down. The rest stays in the bag.", "options": TABLE("Two things on the table. The rest stays in the bag.")},
  "e_final": {"title": "Three roads", "text": "Three roads. Choose.", "options": {
     "air": {"label": "Send it all up", "result": "Agnia takes the list and the log. “Collection on Thursday,” she says, and ties the sack.",
-            "locked": T("Nothing to back it up: Vera's list and Mitya's log must be on the table",
-                        "Nothing to back it up: Vera's list and Mitya's log must be on the table",
-                        "Not enough understanding: little was gathered")},
+            "locked": T("Need the list and the log",
+                        "Need the list and the log",
+                        "Too little gathered")},
     "free": {"label": "Take the postmark", "result": "Agnia puts the Lower Stvor postmark and an indelible pencil on the pole. “On your own now. Mind your feet.”",
-             "locked": T("Not enough understanding: little was gathered")},
+             "locked": T("Too little gathered")},
     "kray": {"label": "Go past the post", "result": "The postman leaves the bag on the pole. Agnia raises the barrier and says nothing."}}},
  "s_epilogue": {"title": "Epilogue", "push": T("The Edge. Epilogue."), "lines": T(
     "The sacks went up by chance post: the list, the log and the letters from outside.",
