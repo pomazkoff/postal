@@ -44,7 +44,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         var categories: Set<UNNotificationCategory> = []
         for event in story.events where event.type == .choice {
             let def = event.default ?? event.options?.first?.id
-            let actions = (event.options ?? []).prefix(2).map {
+            // Три варианта, ручной выбор или варианты с условием (стол, серые действия гл.5) —
+            // без кнопок: касание пуша открывает игру, ответ даётся на карточке.
+            let options = event.options ?? []
+            let buttons = options.count <= 2 && event.manual != true
+                && !options.contains { $0.if != nil || $0.locked != nil }
+            let actions = (buttons ? options : []).prefix(2).map {
                 UNNotificationAction(identifier: Self.optionPrefix + $0.id,
                                      title: $0.id == def ? L10n.format("notify.ifQuiet", $0.label) : $0.label,
                                      options: [])
