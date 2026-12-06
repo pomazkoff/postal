@@ -216,7 +216,7 @@ struct StoryCardView: View {
                 onDone()
             }
         } else {
-            let options = event?.options ?? []
+            let options = event.map { engine.visibleOptions($0) } ?? []
             ForEach(Array(options.enumerated()), id: \.element.id) { i, option in
                 optionTag(option, index: i, count: options.count, m: m)
             }
@@ -244,11 +244,16 @@ struct StoryCardView: View {
         let at = Self.optionNail(index: index, count: count)
         let left = index % 2 == 0
         let rot = left ? -5.0 : 4.0
+        // Серый вариант (гл.5, три действия): виден, причина во второй строке, не нажимается.
+        let reason = engine.lockReason(option)
         return ZStack {
             TagArt(line1: left ? "← \(option.label)" : "\(option.label) →",
-                   line2: option.id == defaultOptionID ? L10n.text("card.ifQuiet") : "", k: k, scale: 1.1)
+                   line2: reason ?? (option.id == defaultOptionID ? L10n.text("card.ifQuiet") : ""), k: k, scale: 1.1)
+                .saturation(reason == nil ? 1 : 0)
+                .opacity(reason == nil ? 1 : 0.55)
                 .contentShape(Rectangle())
                 .onTapGesture {
+                    guard reason == nil else { return }
                     withAnimation(.easeInOut(duration: 0.25)) { chosen = option }
                 }
                 .pinned(size: CGSize(width: e.width * k * 1.1, height: e.height * k * 1.1),
@@ -259,7 +264,8 @@ struct StoryCardView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(option.label)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { withAnimation { chosen = option } }
+        .accessibilityHint(reason ?? "")
+        .accessibilityAction { if reason == nil { withAnimation { chosen = option } } }
     }
 
     // MARK: Финал (выемка на Седле)

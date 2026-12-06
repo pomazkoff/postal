@@ -243,6 +243,7 @@ enum ContentLocalizer {
                         let oid = options[j]["id"] as? String ?? ""
                         guard let optionSpec = optionSpecs[oid] as? [String: Any] else { continue }
                         copyStrings(optionSpec, into: &options[j], keys: ["label", "result", "auto"])
+                        replaceLines(&options[j], key: "locked", specs: optionSpec["locked"])
                     }
                     events[i]["options"] = options
                 }

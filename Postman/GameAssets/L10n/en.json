@@ -3434,6 +3434,18 @@
             },
             {
               "text": "Want to see the log? Nothing interesting. From your Valley there's one paper: two hundred and fourteen signatures, each prettier than the last."
+            },
+            {
+              "text": "An insulator? They're on every pole. Nobody changed the wires after that night."
+            },
+            {
+              "text": "A rag? Not ours. Ours get tied to the marker."
+            },
+            {
+              "text": "A lid? From the other side. They walk, we don't let them through. They walk anyway."
+            },
+            {
+              "text": "TV listings? Old. Today's Thursday."
             }
           ],
           "push": [
@@ -3521,7 +3533,7 @@
             },
             "open": {
               "label": "Open the letter",
-              "result": "Thread on the envelope, no seal. The postman unties it and reads standing."
+              "result": "Thread on the envelope, no seal. The postman unties it and reads standing.\n\nTimosha hello, I'm writing to you at the Edge, Mitya says letters lie there till the right person comes, I'll wait, I'm in no hurry. The cucumbers are small this year but crunchy, I won't put in a jar, nobody to carry it, the postman's gone far and you meet him there, he's skinny, in a cap. Sit down first, eat, then read what's going on here. My regards to Lida, I was wrong about the skirt back then. The socks are double at the heel, don't wash them hot or they'll shrink. Come, don't hurry.\n(she said “come, don't hurry,” so I wrote it. M.)\nX N."
             }
           }
         },
@@ -3584,6 +3596,12 @@
             },
             {
               "text": "Agnia pats her pocket: “The key stays with me.”"
+            },
+            {
+              "text": "We keep calendars till spring. Put it down, I'll have a look."
+            },
+            {
+              "text": "Agnia reads the line from the log and is silent longer than usual. Then: “Filed. Back to work.”"
             }
           ],
           "push": [
@@ -3628,11 +3646,349 @@
             }
           ]
         },
+        "s_history": {
+          "title": "What came together",
+          "push": [
+            {
+              "text": "The Edge. What came together."
+            }
+          ],
+          "lines": [
+            {
+              "text": "Count of finds: {finds} of {findsTotal}."
+            },
+            {
+              "text": "The letter is real. Everything that came “from Ksenia” was written by someone else."
+            },
+            {
+              "text": "Timofey and Lida won't come back. Outside, ordinary life goes on: TV, buses, tomorrow's weather."
+            },
+            {
+              "text": "Who holds the Silence, there's nothing to tell. Little was gathered."
+            },
+            {
+              "text": "The letter is real. The “Ksenia” of the letters is a stranger's hand."
+            },
+            {
+              "text": "The Silence is held from both sides. Below, mail is held back and forged. Above, in the Valley, something hums at 7.3."
+            },
+            {
+              "text": "None of it has names. Enough to see two hands, too little to name them."
+            },
+            {
+              "text": "The letter is real. All the others were written by Agnia Lvovna Vorsina and those who helped her."
+            },
+            {
+              "text": "That night there were two things. At 02:40 the mudflow came down and the lights went out. At 04:12 Vera Ignatyevna Pasechnik switched on the K-2 stand, and the radio in the Valley went silent. Her daughter Lida was on the night shift in the plant laboratory."
+            },
+            {
+              "text": "Agnia held the mail: a sack of seventeen letters, forgeries, signatures on the refusal, thirty-one letters from Ksenia."
+            },
+            {
+              "text": "Much was gathered."
+            }
+          ]
+        },
+        "e_table1": {
+          "title": "What to put on the table",
+          "text": "The envelope is already on the table. Two places left.",
+          "fallback": "Nothing to put on the table. The envelope lies alone.",
+          "options": {
+            "nina": {
+              "label": "Nina's letter",
+              "result": "Placed on the table."
+            },
+            "list": {
+              "label": "Vera's list",
+              "result": "Placed on the table."
+            },
+            "pole": {
+              "label": "Kuzma's pole",
+              "result": "Placed on the table."
+            },
+            "log": {
+              "label": "Mitya's log",
+              "result": "Placed on the table."
+            },
+            "key": {
+              "label": "Agnia's key",
+              "result": "Placed on the table."
+            }
+          }
+        },
+        "e_table2": {
+          "title": "What to put on the table",
+          "text": "One place is still free.",
+          "fallback": "Nothing more to put down. The rest stays in the bag.",
+          "options": {
+            "nina": {
+              "label": "Nina's letter",
+              "result": "Two things on the table. The rest stays in the bag."
+            },
+            "list": {
+              "label": "Vera's list",
+              "result": "Two things on the table. The rest stays in the bag."
+            },
+            "pole": {
+              "label": "Kuzma's pole",
+              "result": "Two things on the table. The rest stays in the bag."
+            },
+            "log": {
+              "label": "Mitya's log",
+              "result": "Two things on the table. The rest stays in the bag."
+            },
+            "key": {
+              "label": "Agnia's key",
+              "result": "Two things on the table. The rest stays in the bag."
+            }
+          }
+        },
+        "e_final": {
+          "title": "Three roads",
+          "text": "Three roads. Choose.",
+          "options": {
+            "air": {
+              "label": "Send it all up",
+              "result": "Agnia takes the list and the log. “Collection on Thursday,” she says, and ties the sack.",
+              "locked": [
+                {
+                  "text": "Nothing to back it up: Vera's list and Mitya's log must be on the table"
+                },
+                {
+                  "text": "Nothing to back it up: Vera's list and Mitya's log must be on the table"
+                },
+                {
+                  "text": "Not enough understanding: little was gathered"
+                }
+              ]
+            },
+            "free": {
+              "label": "Take the postmark",
+              "result": "Agnia puts the Lower Stvor postmark and an indelible pencil on the pole. “On your own now. Mind your feet.”",
+              "locked": [
+                {
+                  "text": "Not enough understanding: little was gathered"
+                }
+              ]
+            },
+            "kray": {
+              "label": "Go past the post",
+              "result": "The postman leaves the bag on the pole. Agnia raises the barrier and says nothing."
+            }
+          }
+        },
+        "s_epilogue": {
+          "title": "Epilogue",
+          "push": [
+            {
+              "text": "The Edge. Epilogue."
+            }
+          ],
+          "lines": [
+            {
+              "text": "The sacks went up by chance post: the list, the log and the letters from outside."
+            },
+            {
+              "text": "Vera reads the list. The seal is intact. She switches the stand off."
+            },
+            {
+              "text": "Mitya adds to the log: the hum has stopped. Below, one word: “Radio.”"
+            },
+            {
+              "text": "At six in the morning the radio plays in every kitchen in the Valley. Kuzma knocks rafts together. Pimen reads all forty-one aloud, not by the bell."
+            },
+            {
+              "text": "The Valley is evacuated before the plug bursts. The Stvor is warned."
+            },
+            {
+              "text": "Kuzma got his pole back. He makes no new notches."
+            },
+            {
+              "text": "At the Post they've already been read. Pimen reads them a second time."
+            },
+            {
+              "text": "The man on duty put Nina's letter in the “poste restante” box. It lies there."
+            },
+            {
+              "text": "Nina dictates a letter to Mitya. “Write: Timosha, hello. I know, I know. You write anyway, Mitya. On Thursdays.”"
+            },
+            {
+              "text": "The Lower Stvor postmark is his now. The pencil is indelible, violet."
+            },
+            {
+              "text": "Vera and Kuzma dig a spillway through the plug in the Throat. “For the fish,” they say."
+            },
+            {
+              "text": "The water goes. On Kuzma's pole it drops, notch by notch."
+            },
+            {
+              "text": "Kuzma got the broken piece and put it back in its place."
+            },
+            {
+              "text": "On the Post Office counter, among the envelopes, lie blank ones."
+            },
+            {
+              "text": "The man on duty put Nina's letter in the “poste restante” box. It lies there."
+            },
+            {
+              "text": "A letter he writes himself. “Ksyukha. I'm alive. Don't come yet. Sava.”"
+            },
+            {
+              "text": "The bag stayed on the pole. On it, the two things from the table."
+            },
+            {
+              "text": "Nina's letter lay on top: “To Tima, poste restante.”"
+            },
+            {
+              "text": "Agnia raised the barrier. Beyond, the road goes down into the haze."
+            },
+            {
+              "text": "The Post Office at the Fork, morning. A heap of unsorted envelopes on the counter. The door is opened by Mitya in a uniform cap too big for him. The bag strap drags on the floor."
+            },
+            {
+              "text": "The sacks are open. The held-back letters go to their addresses. The stack “from Ksenia, to her brother” goes into his hands."
+            },
+            {
+              "text": "The sacks are open. The held-back letters go to their addresses. The stack “from Ksenia, to her brother” goes into his hands."
+            }
+          ]
+        },
+        "s_titles": {
+          "title": "Forty-one",
+          "lines": [
+            {
+              "text": "Timofey."
+            },
+            {
+              "text": "Lida."
+            },
+            {
+              "text": "Galya."
+            },
+            {
+              "text": "▬▬▬ (wax)"
+            },
+            {
+              "text": "▬▬▬ (wax)"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "· · · · · · ·"
+            },
+            {
+              "text": "The steps go on. The post office is open."
+            }
+          ]
+        },
         "finale": {
           "title": "The Edge",
           "lines": [
             {
-              "text": "The letter is read. Agnia waits by the pole. The sacks are with her."
+              "text": "The steps go on. The post office is open."
             }
           ],
           "push": [

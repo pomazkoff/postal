@@ -40,6 +40,12 @@ final class ChapterEngine: ObservableObject {
         let niiTrust = saves[1].map { ($0.trust["nii"] ?? 0) > 0 } ?? true
         if opened == 0 && niiTrust { out.insert("vera_list") }
         if opened >= 2 { out.insert("secrets2") }
+        // Счёт находок (гл.5): находки всех глав, которые ещё при почтальоне или сданы жителям.
+        var found = 0
+        for (_, s) in saves {
+            for (id, st) in s.items where Self.isFind(id) && (st == .inBag || st == .inPocket || st == .delivered) { found += 1 }
+        }
+        out.insert("found=\(found)")
         if let ch4 = saves[4] {
             for f in ch4.flags { out.insert("ch4.\(f)") }
             if ch4.flags.contains("believe_kuzma") || ch4.flags.contains("believe_vera") { out.insert("believe_key") }
@@ -290,8 +296,44 @@ final class ChapterEngine: ObservableObject {
         case "distrust": return (state.trust[id] ?? 0) < 0
         // "legacy:vera_list" — итог прошлых глав (см. legacy).
         case "legacy": return legacy.contains(id)
+        // "tier:low|mid|high" — ступень Счёта находок (гл.5).
+        case "tier": return findTier == id
         default: return false
         }
+    }
+
+    /// Находки по id: find_/note_/animal_/frame. Во всех пяти главах их 26 (в библии — 25, см. pipeline-log).
+    static func isFind(_ id: String) -> Bool {
+        id.hasPrefix("find_") || id.hasPrefix("note_") || id.hasPrefix("animal_") || id == "frame"
+    }
+
+    /// Всего находок в игре (сверяет tools/check_chapter5.py по story json глав 1–5).
+    static let totalFinds = 26
+
+    /// Находки прошлых глав плюс текущей главы.
+    var findCount: Int {
+        let earlier = legacy.compactMap { $0.hasPrefix("found=") ? Int($0.dropFirst(6)) : nil }.first ?? 0
+        let here = state.items.filter { Self.isFind($0.key) && [.inBag, .inPocket, .delivered].contains($0.value) }.count
+        return earlier + here
+    }
+
+    /// Пороги по третям от фактического числа (26): 0–8 мало, 9–17 средне, 18–26 много.
+    /// Два вскрытых секретных письма — на ступень ниже.
+    var findTier: String {
+        let third = Double(Self.totalFinds) / 3
+        var level = Double(findCount) < third ? 0 : (Double(findCount) < third * 2 ? 1 : 2)
+        if legacy.contains("secrets2") { level = max(0, level - 1) }
+        return ["low", "mid", "high"][level]
+    }
+
+    /// Варианты выбора, которые видны сейчас (условие if).
+    func visibleOptions(_ event: StoryConfig.Event) -> [StoryConfig.Option] {
+        (event.options ?? []).filter { check($0.if) }
+    }
+
+    /// Причина, по которой вариант серый. nil — вариант доступен.
+    func lockReason(_ option: StoryConfig.Option) -> String? {
+        (option.locked ?? []).first { check($0.if) }.map { resolve($0.text) }
     }
 
     // MARK: - Подстановки в тексты ({postmark}, {labelDate})
@@ -301,6 +343,8 @@ final class ChapterEngine: ObservableObject {
         return text
             .replacingOccurrences(of: "{postmark}", with: Self.dateFormatter.string(from: postmarkDate))
             .replacingOccurrences(of: "{labelDate}", with: Self.dateFormatter.string(from: labelDate))
+            .replacingOccurrences(of: "{findsTotal}", with: String(Self.totalFinds))
+            .replacingOccurrences(of: "{finds}", with: String(findCount))
     }
 
     /// Подделки Агнии: штемпель = дата чтения + 2 дня (story-bible §1.3).
@@ -482,7 +526,8 @@ final class ChapterEngine: ObservableObject {
                 }
                 if event.type == .choice {
                     let place = settlementName(event.settlement)
-                    if let req = event.requires, !check(req) {
+                    let nothingToPick = !(event.options ?? []).isEmpty && visibleOptions(event).isEmpty
+                    if nothingToPick || !check(event.requires) {
                         // Условие не выполнено (например, ветру нечего уносить) — короткая сцена без выбора.
                         state.doneEvents.insert(event.id)
                         state.pendingCards.removeAll { $0.id == event.id }
@@ -538,7 +583,7 @@ final class ChapterEngine: ObservableObject {
     }
 
     private func defaultOption(_ event: StoryConfig.Event) -> StoryConfig.Option? {
-        let options = event.options ?? []
+        let options = visibleOptions(event).filter { lockReason($0) == nil }
         return options.first { $0.id == event.default } ?? options.first
     }
 
@@ -715,7 +760,8 @@ final class ChapterEngine: ObservableObject {
     private func card(for event: StoryConfig.Event, kind: StoryCard.Kind, items: [String], missed: [String]) -> StoryCard {
         StoryCard(id: event.id, kind: kind, step: event.step, settlement: event.settlement,
                   resident: event.resident, title: event.title, text: event.text.map(resolve),
-                  lines: (event.lines ?? []).filter { check($0.if) },
+                  lines: (event.lines ?? []).filter { check($0.if) }
+                    .map { StoryConfig.Line(who: $0.who, text: resolve($0.text), if: $0.if) },
                   items: items, missed: missed)
     }
 
@@ -824,7 +870,8 @@ final class ChapterEngine: ObservableObject {
     func resolveChoice(_ eventID: String, option optionID: String, by chooser: Chooser = .player) -> String? {
         guard let event = story.event(eventID), event.type == .choice,
               !state.doneEvents.contains(eventID),
-              let option = event.options?.first(where: { $0.id == optionID }) else { return nil }
+              let option = event.options?.first(where: { $0.id == optionID }),
+              check(option.if), lockReason(option) == nil else { return nil }
         // Ещё не дошли: запоминаем ответ и применяем на остановке, вместо автовыбора.
         if !(event.step <= currentStep || state.pendingCards.contains { $0.id == eventID && $0.kind == .choice }) {
             var answers = state.preAnswers ?? [:]
